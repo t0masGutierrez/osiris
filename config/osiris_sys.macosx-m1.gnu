@@ -1,7 +1,7 @@
 ##########################################################################################
 # System specific configuration for OSIRIS
-#   System:    Mac OS X / darwin
-#   Compilers: GNU family ( gcc, gfortran )
+#   System:    macOS on Apple silicon
+#   Compilers: Open MPI with GNU Fortran and Apple Clang
 ##########################################################################################
 
 ##########################################################################################
@@ -23,55 +23,26 @@
 # Set the following to a system optimized timer, or leave commented to use a default one
 TIMER = __MACH_TIMER__
 
-# SIMD
-# Uncomment the following line to use SIMD optimized code. You can use SIMD = SSE, AVX or
-# AVX2. When using AVX | AVX2 you must add -mavx | -mavx2 to the compiler options
-# SIMD = SSE
-#SIMD = AVX
-#SIMD = AVX2
-
 # PRECISION
 # PRECISION = SINGLE
 PRECISION = DOUBLE
 
-OPENMPI_ROOT = /opt/homebrew/
-H5_ROOT = /opt/homebrew/
-
-# OPENMPI_ROOT = /opt/homebrew/Cellar/open-mpi/4.1.5
-# H5_ROOT = /opt/homebrew/Cellar/hdf5/1.14.1
+# Homebrew sets HOMEBREW_PREFIX through brew shellenv.
+# Override OPENMPI_ROOT or H5_ROOT for installations outside Homebrew.
+ifndef HOMEBREW_PREFIX
+  HOMEBREW_PREFIX := $(shell brew --prefix)
+endif
+OPENMPI_ROOT ?= $(HOMEBREW_PREFIX)/opt/open-mpi
+H5_ROOT ?= $(HOMEBREW_PREFIX)/opt/hdf5
 
 ##########################################################################################
-# Compilers
+# Open MPI compiler wrappers supply the MPI include and link flags.
 
-# When compiling AVX code the following must be used to
-# i) enable AVX / AVX2 code generation (-mavx / -mavx2)
-# and
-# ii) use the clang integrated assembler instead of the GNU based system assembler (-Wa,-q).
-
-#F90 = gfortran-6.4.0 -mavx2 -Wa,-q
-F90 = $(OPENMPI_ROOT)/bin/mpif90 -Wa,-q
-
-# Use this to specify specific options for compiling .f03 files
+F90 = $(OPENMPI_ROOT)/bin/mpifort
 F03 = $(F90)
-#F03 = $(F90) -std=f2003
-
-
-#cc  = gcc-6.4.0 -mavx2 -Wa,-q
-#CC  = gcc-6.4.0 -mavx2 -Wa,-q
 cc = $(OPENMPI_ROOT)/bin/mpicc
-CC = $(OPENMPI_ROOT)/bin/mpicc
-
-# Fortran preprocessor
-#FPP = gcc-6.4.0 -C -E -x assembler-with-cpp -D__HAS_MPI_IN_PLACE__
-FPP = $(OPENMPI_ROOT)/bin/mpicc -C -E -x assembler-with-cpp -D__HAS_MPI_IN_PLACE__
-# FPP += -D__CYL_MODES_DEBUG__
-# FPP += -D__COMPILE_RAD__
-
-# This flag supresses some hyper-vigilant compilier warnings that have been deemed harmless. The list of warnings
-# can be found is ./source/config.mk.warnings. If you are having some strange issues that you need to debug
-# comment out DISABLE_PARANOIA and/or read the ./source/config.warnings file to allow the warnings if you think
-# they may help you find the issue.
-DISABLE_PARANOIA = YES
+CC = $(cc)
+FPP = $(cc) -C -E -x assembler-with-cpp -D__HAS_MPI_IN_PLACE__
 
 ##########################################################################################
 # Fortran flags
@@ -93,16 +64,15 @@ UNDERSCORE = FORTRANSINGLEUNDERSCORE
 
 # -ffree-line-length-none removes all constraints on line size
 
-F90FLAGS_all = -pipe -ffree-line-length-none -fno-range-check -lgcc_s.1.1
+F90FLAGS_all = -pipe -ffree-line-length-none -fno-range-check
 
 # OpenMP Support
-F90FLAGS_all += --openmp
+F90FLAGS_all += -fopenmp
 FPP += -D_OPENMP
 
 # Production
-# Intel Core i7 flags
 
-F90FLAGS_production = $(F90FLAGS_all) -Ofast -march=native
+F90FLAGS_production = $(F90FLAGS_all) -O2 -mcpu=native
 
 # Debug
 
@@ -126,25 +96,15 @@ F90FLAGS_profile    = -g $(F90FLAGS_production)
 ##########################################################################################
 # C flags
 
-CFLAGS_production = -Ofast -mcpu=apple-m1 -std=c99
+CFLAGS_production = -O2 -mcpu=native -std=c99
 
-CFLAGS_debug      = -Og -g -Wall -pedantic -mcpu=apple-m1 -std=c99
+CFLAGS_debug      = -Og -g -Wall -pedantic -mcpu=native -std=c99
 #-fsanitize=address
 
 CFLAGS_profile    = -g $(CFLAGS_production)
 
 ##########################################################################################
-# Linker flags
-
-# None required
-# LDFLAGS = -L/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib
-# /opt/homebrew/Cellar/gcc/12.2.0/lib/gcc/current/libgcc_s.1.1.dylib
-
-##########################################################################################
 # Libraries
-
-MPI_FCOMPILEFLAGS = $(shell $(OPENMPI_ROOT)/bin/mpif77 --showme:compile)
-MPI_FLINKFLAGS    = $(shell $(OPENMPI_ROOT)/bin/mpif77 --showme:link)
 
 H5_FCOMPILEFLAGS = -I$(H5_ROOT)/include
 H5_FLINKFLAGS    = -L$(H5_ROOT)/lib -lhdf5_fortran -lhdf5 -lz -lm
