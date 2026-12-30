@@ -57,3 +57,22 @@ Set `H5_ROOT` to the HDF5 installation directory if discovery fails.
 For Open MPI, set `OPENMPI_ROOT` to its installation directory.
 Export these variables before the checks and keep them set for the build.
 To use double precision on Linux, run `make PRECISION=DOUBLE test`.
+
+## Numerical checks
+
+The tests use normalized units. The two 1D cases below have periodic boundaries.
+
+- `wave-1d` starts with a sinusoidal electric field in vacuum.
+  The test checks the electric and magnetic energies at 65 times against the
+  discrete Yee solution. It accounts for the half-step offset of the magnetic field.
+  It also checks the sign and location of the saved field samples.
+  A second run doubles the cell count from 32 to 64 and halves the time step.
+  The maximum error in electric energy relative to the continuous solution
+  must decrease by a factor of 3.8 to 4.2.
+- `charge-1d` moves an electron cloud across the boundary.
+  The test checks the total charge and the local continuity equation in all
+  32 cells over eight steps. It uses the saved charge density and current
+  directly. The absolute tolerance is 0.000002 for the single precision output.
+
+For runtime array checks, repeat the configuration command with `-t debug`
+and run `make test`. Select `-t production` again for normal use.
