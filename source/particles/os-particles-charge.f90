@@ -255,10 +255,12 @@ subroutine deposit_charge_part( this, g_space, grid, no_co, charge, send_msg, re
     ! Get contributions from neighboring nodes
     call update_boundary( charge, p_vdf_add, no_co, send_msg, recv_msg )
 
+#if P_X_DIM == 2
     ! normalize charge for cylindrical coordinates
     if ( grid%coordinates == p_cylindrical_b ) then
       call norm_charge_cyl( charge, grid%my_nx( 1, p_r_dim ), real( ldx( p_r_dim ), p_k_fld ) )
     endif
+#endif
   endif
 
 end subroutine deposit_charge_part
