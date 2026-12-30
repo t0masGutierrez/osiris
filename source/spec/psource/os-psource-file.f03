@@ -637,20 +637,8 @@ function send_particle_chunk( this, node_data, chunk_data, no_co, g_xbnd, g_nx, 
     j = j + 1
 
 
-    select case (p_x_dim)
-    case (1)
-      node_number = this%node_map_1d(idxpos(1))
-      part_per_node(node_number+1) = part_per_node(node_number +1) + 1
-    case (2)
-      node_number = this%node_map_2d(idxpos(1),idxpos(2))
-      part_per_node(node_number+1) = part_per_node(node_number +1) + 1
-    case (3)
-      node_number = this%node_map_3d(idxpos(1),idxpos(2),idxpos(3))
-      part_per_node(node_number+1) = part_per_node(node_number +1) + 1
-    case default
-      write(0,*) 'Error setting particle counts for first pass'
-      call abort_program()
-    end select
+    node_number = particle_node(idxpos)
+    part_per_node(node_number+1) = part_per_node(node_number+1) + 1
 
 
   enddo
@@ -685,26 +673,10 @@ function send_particle_chunk( this, node_data, chunk_data, no_co, g_xbnd, g_nx, 
     endif
 
 
-    select case (p_x_dim)
-    case (1)
-      node_number = this%node_map_1d(idxpos(1))
-      tag_index = node_counters(node_number+1) + node_starts(node_number+1)
-      particle_tags(tag_index + 1) = i
-      node_counters(node_number+1) = node_counters(node_number+1) + 1
-    case (2)
-      node_number = this%node_map_2d(idxpos(1),idxpos(2))
-      tag_index = node_counters(node_number+1) + node_starts(node_number+1)
-      particle_tags(tag_index + 1) = i
-      node_counters(node_number+1) = node_counters(node_number+1) + 1
-    case (3)
-      node_number = this%node_map_3d(idxpos(1),idxpos(2),idxpos(3))
-      tag_index = node_counters(node_number+1) + node_starts(node_number+1)
-      particle_tags(tag_index + 1) = i
-      node_counters(node_number+1) = node_counters(node_number+1) + 1
-    case default
-      write(0,*) 'Error setting particle counts for first pass'
-      call abort_program()
-    end select
+    node_number = particle_node(idxpos)
+    tag_index = node_counters(node_number+1) + node_starts(node_number+1)
+    particle_tags(tag_index + 1) = i
+    node_counters(node_number+1) = node_counters(node_number+1) + 1
 
 
   enddo
@@ -753,6 +725,20 @@ function send_particle_chunk( this, node_data, chunk_data, no_co, g_xbnd, g_nx, 
   call freemem(particle_tags)
 
 
+
+contains
+
+  ! Count and distribute particles with the same map for this grid.
+  integer function particle_node(idx)
+    integer, dimension(p_x_dim), intent(in) :: idx
+#if P_X_DIM == 1
+    particle_node = this%node_map_1d(idx(1))
+#elif P_X_DIM == 2
+    particle_node = this%node_map_2d(idx(1),idx(2))
+#elif P_X_DIM == 3
+    particle_node = this%node_map_3d(idx(1),idx(2),idx(3))
+#endif
+  end function particle_node
 
 end function send_particle_chunk
 
