@@ -159,12 +159,12 @@ subroutine advance_deposit_radcool_2d( this, emf, jay, gdt, omega_p0, i0, i1 )
   integer, intent(in) :: i0, i1
 
 !       local variables
-  real(p_k_part), dimension(p_x_dim) :: rdx 
+  real(p_k_part), dimension(rank) :: rdx
   integer :: i, pp, np, ptrcur, dxi1, dxi2
 
 
-  real(p_k_part), dimension(p_x_dim,p_cache_size) :: xbuf, xtemp, xfinal
-  integer, dimension(p_x_dim,p_cache_size)        :: dxi, ixtemp, ixfinal
+  real(p_k_part), dimension(rank,p_cache_size) :: xbuf, xtemp, xfinal
+  integer, dimension(rank,p_cache_size)        :: dxi, ixtemp, ixfinal
   real(p_k_part), dimension(p_cache_size)      :: rg
 
   real(p_k_part), dimension(p_cache_size) :: q_weight_temp             !probably not necessary
@@ -172,7 +172,7 @@ subroutine advance_deposit_radcool_2d( this, emf, jay, gdt, omega_p0, i0, i1 )
   ! variables from du_dt
   real(p_k_part), dimension(p_p_dim,p_cache_size) :: bp, ep, utemp, ufinal
   real(p_k_part), dimension(p_p_dim,p_cache_size) :: k_p_rung          ! Runge-Kutta coefficients, 3p
-  real(p_k_part), dimension(p_x_dim,p_cache_size) :: k_x_rung            ! 3x
+  real(p_k_part), dimension(rank,p_cache_size) :: k_x_rung            ! 3x
   real(p_k_part), dimension(p_cache_size) :: gam_temp
 
   real(p_k_part) :: Cdamp, tem, tem_x
