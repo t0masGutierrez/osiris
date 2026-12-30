@@ -326,8 +326,7 @@ subroutine launch_zpulse_point( this, emf, g_space, nx_p_min, g_nx, t, dt, no_co
 
     ! call the routine with the appropriate dimensions
 
-    select case (p_x_dim)
-    case(1)
+#if P_X_DIM == 1
       x1 = ( this%point_pos(1) - xmin0(1) ) / emf%e%dx_(1)
       gix1 = int(x1)
       dx1 = x1 - gix1
@@ -347,7 +346,7 @@ subroutine launch_zpulse_point( this, emf, g_space, nx_p_min, g_nx, t, dt, no_co
 
       endif
 
-    case(2)
+#elif P_X_DIM == 2
 
       x1 = ( this%point_pos(1) - xmin0(1) ) / emf%e%dx_(1)
       x2 = ( this%point_pos(2) - xmin0(2) ) / emf%e%dx_(2)
@@ -376,7 +375,7 @@ subroutine launch_zpulse_point( this, emf, g_space, nx_p_min, g_nx, t, dt, no_co
 
       endif
 
-    case(3)
+#elif P_X_DIM == 3
 
       x1 = ( this%point_pos(1) - xmin0(1) ) / emf%e%dx_(1)
       x2 = ( this%point_pos(2) - xmin0(2) ) / emf%e%dx_(2)
@@ -409,7 +408,7 @@ subroutine launch_zpulse_point( this, emf, g_space, nx_p_min, g_nx, t, dt, no_co
 
       endif
 
-    end select
+#endif
 
   endif
 
