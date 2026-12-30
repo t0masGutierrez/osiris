@@ -499,6 +499,10 @@ subroutine report_diag_wall( wall_e, wall_b, i_wall, space, tstep, t, dx )
    ! self generated fields diagnostics
   if ( test_if_report( tstep, ndump_fac_all ) ) then
 
+  if (wall_e%x_dim /= p_x_dim .or. wall_b%x_dim /= p_x_dim .or. size(dx) < p_x_dim) then
+    call abort_program(p_err_invalid, "Inconsistent dimensions in wall diagnostics")
+  endif
+
   ! create vdf from wall object
 
   call vdf_e % new( wall_e%x_dim, wall_e%f_dim, wall_e%nx, wall_e%gc_num, dx, .false.)
@@ -511,34 +515,22 @@ subroutine report_diag_wall( wall_e, wall_b, i_wall, space, tstep, t, dx )
   call get_x_bnd( l_space, x_bnd )
 
   select case (wall_e%x_dim)
-
     case(1)
-    vdf_e%f1 = wall_e%f1
-    vdf_b%f1 = wall_b%f1
-
-    x_bnd( p_lower, 1 ) = xmin(l_space,1) + (lbound( wall_e%f1, 2 )-1) * dx(1)
-    x_bnd( p_upper, 1 ) = xmin(l_space,1) + ubound( wall_e%f1, 2 ) * dx(1)
-
+      vdf_e%f1 = wall_e%f1
+      vdf_b%f1 = wall_b%f1
     case(2)
-    vdf_e%f2 = wall_e%f2
-
-    vdf_b%f2 = wall_b%f2
-
-    do i = 1, 2
-       x_bnd( p_lower, i ) = xmin(l_space,i) + (lbound( wall_e%f2, i+1 )-1) * dx(i)
-       x_bnd( p_upper, i ) = xmin(l_space,i) + ubound( wall_e%f2, i+1 ) * dx(i)
-        enddo
-
+      vdf_e%f2 = wall_e%f2
+      vdf_b%f2 = wall_b%f2
     case(3)
-    vdf_e%f3 = wall_e%f3
-    vdf_b%f3 = wall_b%f3
-
-    do i = 1, 3
-       x_bnd( p_lower, i ) = xmin(l_space,i) + (lbound( wall_e%f3, i+1 )-1) * dx(i)
-       x_bnd( p_upper, i ) = xmin(l_space,i) + ubound( wall_e%f3, i+1 ) * dx(i)
-        enddo
-
+      vdf_e%f3 = wall_e%f3
+      vdf_b%f3 = wall_b%f3
   end select
+
+  ! The first wall index selects the field component.
+  do i = 1, p_x_dim
+    x_bnd(p_lower, i) = xmin(l_space,i) + (lbound(wall_e, i+1) - 1) * dx(i)
+    x_bnd(p_upper, i) = xmin(l_space,i) + ubound(wall_e, i+1) * dx(i)
+  enddo
 
   call set_x_bnd( l_space, x_bnd )
 
