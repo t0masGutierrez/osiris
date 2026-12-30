@@ -66,10 +66,8 @@ PYTHON ?= python3
 .PHONY: test test-rebuild
 test test-rebuild:
 	@set -e; for dim in 1 2 3; do \
-		if [ "$@" = test-rebuild ] || [ ! -x "bin/osiris-$${dim}D.e" ]; then \
-			$(MAKE) -C source -j1 -B OS_DIM=$$dim builddir="$(CURDIR)/bin/build-$$dim" \
-				BRANCH_SUFFIX= BIN_EXT=e PYTHON="$(PYTHON)"; \
-		fi; \
+		$(MAKE) -C source $(if $(filter test-rebuild,$@),-B) OS_DIM=$$dim \
+			builddir="$(CURDIR)/bin/build-$$dim" BRANCH_SUFFIX= BIN_EXT=e PYTHON="$(PYTHON)"; \
 	done
 	$(PYTHON) source/../tests/run.py
 
@@ -86,7 +84,7 @@ help:
 	@echo "3d           - Build bin/osiris.3D.e"
 	@echo "wrapper      - Build Python wrapper"
 	@echo "dist         - Build bin/osiris.1D.e bin/osiris.2D.e and bin/osiris.3D.e"
-	@echo "test         - Build missing executables and run the tests"
+	@echo "test         - Update all three executables and run the tests"
 	@echo "test-rebuild - Rebuild all three executables and run the tests"
 	@echo "clean        - Remove executables and object files"
 	@echo "help         - Display this message"
