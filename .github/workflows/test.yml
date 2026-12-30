@@ -21,5 +21,6 @@ jobs:
           sudo apt-get install -y gfortran libopenmpi-dev openmpi-bin libhdf5-dev pkg-config
       - name: Build and test all three dimensions
         run: |
-          ./configure -s linux.gnu -d 1 -x "$PWD/config/ubuntu-ci.mk"
+          ./configure -s linux.gnu -d 1
+          make check-deps
           make test
