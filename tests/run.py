@@ -108,6 +108,26 @@ class OsirisTests(unittest.TestCase):
                             self.assertAlmostEqual(value, expected, delta=5e-6,
                                                    msg=f"{name}, cell {i}")
 
+    def test_wave_convergence(self):
+        # In vacuum the exact electric energy is 2*cos(pi*t/4)**2.
+        # Halving both spacings should reduce the maximum error by about four.
+        deck = (DECKS / "wave-1d").read_text()
+        errors = []
+        for cells in (32, 64):
+            directory = self.directory / str(cells)
+            directory.mkdir()
+            dt = 4 / cells
+            case = deck.replace("nx_p(1) = 32", f"nx_p(1) = {cells}")
+            case = case.replace("dt = 0.125", f"dt = {dt}")
+            (directory / "os-stdin").write_text(case)
+            self.run_case(BIN / "osiris-1D.e", directory, [], "Osiris run completed normally")
+            rows = (directory / "HIST" / "fld_ene").read_text().splitlines()[2:]
+            self.assertEqual(len(rows), 2 * cells + 1)
+            errors.append(max(abs(float(row.split()[6]) - 2 * math.cos(math.pi * n * dt / 4)**2)
+                              for n, row in enumerate(rows)))
+        self.assertGreater(errors[1], 0)
+        self.assertAlmostEqual(errors[0] / errors[1], 4, delta=0.2)
+
     def test_valid_input(self):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "input"],
