@@ -112,6 +112,11 @@ objs := $(patsubst %.cpp,$(builddir)/%.o,$(objs))
 # Targets and rules
 .DEFAULT_GOAL := $(osiris)
 
+# The order in src is the Fortran module dependency order.
+.NOTPARALLEL:
+.PHONY: gen-config-info
+gen-config-info: | $(builddir)
+
 $(osiris) : $(builddir) gen-config-info $(objs)
 	@echo "[LINK] $(@F)"
 	@cd $(builddir) && $(F90)  $(F90F) -I$(builddir) -o $(notdir $(osiris)) $(notdir $(objs)) $(LDF)

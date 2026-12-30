@@ -7,6 +7,9 @@
 #########
 SHELL = /bin/sh
 
+# Configuration and output files are shared by the top-level targets.
+.NOTPARALLEL:
+
 # targets
 #########
 
