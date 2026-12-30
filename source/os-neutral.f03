@@ -1994,8 +1994,7 @@ subroutine set_neutden_values( this, den_neutral, neut_idx, den_min, &
   gxmin   = real( xmin(g_space), p_k_part )
   ldx = real( this%dx(), p_k_part )
 
-  select case (p_x_dim)
-  case(1)
+#if P_X_DIM == 1
 
     do i = lbin(1), ubin(1)
 
@@ -2010,7 +2009,7 @@ subroutine set_neutden_values( this, den_neutral, neut_idx, den_min, &
 
     enddo
 
-  case(2)
+#elif P_X_DIM == 2
 
     do j = lbin(2), ubin(2)
       xden(2) = gxmin(2) + ldx(2)*( (j + nx_p_min(2) - 2) + 0.5)
@@ -2029,7 +2028,7 @@ subroutine set_neutden_values( this, den_neutral, neut_idx, den_min, &
       enddo
     enddo
 
-  case(3)
+#elif P_X_DIM == 3
 
     do k = lbin(3), ubin(3)
 
@@ -2052,7 +2051,7 @@ subroutine set_neutden_values( this, den_neutral, neut_idx, den_min, &
       enddo
     enddo
 
-  end select
+#endif
 
 end subroutine set_neutden_values
 !-----------------------------------------------------------------------------------------
