@@ -382,7 +382,8 @@ integer, dimension(2, p_x_dim) :: nx_corner
       endif
     enddo
 
-    if (n_vpml > 1 .and. p_x_dim > 1) then
+#if P_X_DIM > 1
+    if (n_vpml > 1) then
 
       ! X2 edges
       if ( this%dir_vpml(i_vpml) == 1 ) then
@@ -438,6 +439,8 @@ integer, dimension(2, p_x_dim) :: nx_corner
       endif
 
     endif
+
+#endif
 
     ! Dimensions of VPML fields
     ! Case could be avoided with vpml_dims = 3 + p_x_dim*(p_x_dim-1)/2
@@ -602,6 +605,9 @@ subroutine update_e_vpml_2d(this, b)
   type ( t_vpml ), intent(inout) :: this
   class( t_vdf ), intent(inout) :: b
 
+#if P_X_DIM == 1
+  call abort_program(p_err_invalid, "A 2D VPML update requires a second spatial dimension")
+#else
   ! local variables
   integer, dimension(2) :: vpml_range, update_range
   integer :: i_vpml
@@ -718,6 +724,7 @@ subroutine update_e_vpml_2d(this, b)
     end select
 
   enddo
+#endif
 
 end subroutine update_e_vpml_2d
 !---------------------------------------------------
@@ -1746,6 +1753,9 @@ subroutine update_b_vpml_2d(this, e)
   type (t_vpml), intent(inout) :: this
   class( t_vdf ), intent(inout) :: e
 
+#if P_X_DIM == 1
+  call abort_program(p_err_invalid, "A 2D VPML update requires a second spatial dimension")
+#else
   ! local variables
   integer, dimension(2) :: vpml_range, update_range
   integer :: i_vpml
@@ -1857,6 +1867,7 @@ subroutine update_b_vpml_2d(this, e)
     end select
 
   enddo
+#endif
 
 end subroutine update_b_vpml_2d
 !---------------------------------------------------
