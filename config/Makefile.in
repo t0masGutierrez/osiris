@@ -58,24 +58,20 @@ distclean:
 	rm -f config/osiris_config
 	rm $(MAKEFILE_LIST)
 
-.PHONY: test
-test: ./bin/osiris-1D.e ./bin/osiris-2D.e ./bin/osiris-3D.e
-	mkdir -p test
-	cd test && ln -fs ../config/Makefile.test Makefile
-	cd test && $(MAKE) test
-	rm -rf test
+PYTHON ?= python3
+
+.PHONY: test test-rebuild
+test test-rebuild:
+	@set -e; for dim in 1 2 3; do \
+		if [ "$@" = test-rebuild ] || [ ! -x "bin/osiris-$${dim}D.e" ]; then \
+			$(MAKE) -C source -j1 -B OS_DIM=$$dim builddir="$(CURDIR)/bin/build-$$dim" \
+				BRANCH_SUFFIX= BIN_EXT=e PYTHON="$(PYTHON)"; \
+		fi; \
+	done
+	$(PYTHON) source/../tests/run.py
 
 depend :
 	cd source && ../tools/findFDep.sh && cd -
-
-./bin/osiris-1D.e : 
-	./configure -d 1 && cd source && $(MAKE) osiris.e
-
-./bin/osiris-2D.e : 
-	./configure -d 2 && cd source && $(MAKE) osiris.e
-
-./bin/osiris-3D.e : 
-	./configure -d 3 && cd source && $(MAKE) osiris.e
 
 .PHONY: help
 help:
@@ -87,5 +83,7 @@ help:
 	@echo "3d           - Build bin/osiris.3D.e"
 	@echo "wrapper      - Build Python wrapper"
 	@echo "dist         - Build bin/osiris.1D.e bin/osiris.2D.e and bin/osiris.3D.e"
+	@echo "test         - Build missing executables and run the tests"
+	@echo "test-rebuild - Rebuild all three executables and run the tests"
 	@echo "clean        - Remove executables and object files"
 	@echo "help         - Display this message"

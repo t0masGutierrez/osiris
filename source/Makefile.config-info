@@ -1,3 +1,4 @@
+PYTHON ?= python3
 
 
 FPP_FOR_OUTPUT  = $(subst \",\\\",$(subst ','',$(FPP)))
@@ -31,6 +32,6 @@ gen-config-info:
 	@echo "write(output_unit,'(A)') '   }'" >> $(builddir)/__generated_config_info
 	@echo "write(output_unit,'(A)') '}'"    >> $(builddir)/__generated_config_info
 	@echo ""                                >> $(builddir)/__generated_config_info
-	@python Makefile.linesplit $(builddir)/__generated_config_info > $(builddir)/__generated_config_info.f90
+	@$(PYTHON) Makefile.linesplit $(builddir)/__generated_config_info > $(builddir)/__generated_config_info.f90
 
 	
