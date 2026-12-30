@@ -63,6 +63,10 @@ distclean:
 
 PYTHON ?= python3
 
+.PHONY: check-deps
+check-deps: ./config/osiris_config
+	$(MAKE) -C source check-deps
+
 .PHONY: test test-rebuild
 test test-rebuild:
 	@set -e; for dim in 1 2 3; do \
@@ -84,6 +88,7 @@ help:
 	@echo "3d           - Build bin/osiris.3D.e"
 	@echo "wrapper      - Build Python wrapper"
 	@echo "dist         - Build bin/osiris.1D.e bin/osiris.2D.e and bin/osiris.3D.e"
+	@echo "check-deps   - Check the build dependencies"
 	@echo "test         - Update all three executables and run the tests"
 	@echo "test-rebuild - Rebuild all three executables and run the tests"
 	@echo "clean        - Remove executables and object files"

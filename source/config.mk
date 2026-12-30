@@ -117,3 +117,22 @@ endif
 ifeq ("$(BIN_EXT)","")
   BIN_EXT = e
 endif
+
+# Compile and link small programs before starting a full build.
+# Do not run them. The build host may be different from the target host.
+.PHONY: check-deps
+check-deps:
+	@set -eu; \
+	tmp=$$(mktemp -d "$${TMPDIR:-/tmp}/osiris-check.XXXXXXXX"); \
+	trap 'rm -f "$$tmp/check.c" "$$tmp/check.f90" "$$tmp/check"; rmdir "$$tmp"' EXIT; \
+	$(PYTHON) -c 'import sys; sys.exit(sys.version_info < (3, 6))' || \
+	    { echo "Install Python 3.6 or later or set PYTHON." >&2; exit 1; }; \
+	echo "Checking MPI with $(cc)"; \
+	printf '%s\n' '#include <mpi.h>' 'int main(void) { return MPI_Init(0, 0); }' > "$$tmp/check.c"; \
+	$(cc) $(CF) "$$tmp/check.c" $(MPI_CLINKFLAGS) -o "$$tmp/check"; \
+	echo "Checking $(F03) with MPI$(if $(H5_FCOMPILEFLAGS), and HDF5)"; \
+	printf '%s\n' 'program check' 'use mpi' $(if $(H5_FCOMPILEFLAGS),'use hdf5') \
+	    'implicit none' 'integer :: ierr' 'call MPI_Init(ierr)' \
+	    $(if $(H5_FCOMPILEFLAGS),'call h5open_f(ierr)') 'end program' > "$$tmp/check.f90"; \
+	$(F03) $(F90F) "$$tmp/check.f90" $(LDF) -o "$$tmp/check"; \
+	echo "Dependency checks passed."
