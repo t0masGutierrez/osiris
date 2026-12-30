@@ -139,7 +139,7 @@ end module m_vdf_reportfile
 !---------------------------------------------------------------------------------------------------
 ! Save vdf grid to file
 !---------------------------------------------------------------------------------------------------
-subroutine write_vdf( vdf, report, fc, g_space, grid  )
+subroutine write_vdf( vdf, report, fc, g_space, grid, no_co )
 
   use m_vdf_define,     only : t_vdf, t_vdf_report
   use m_space
@@ -156,6 +156,9 @@ subroutine write_vdf( vdf, report, fc, g_space, grid  )
   integer,              intent(in) :: fc
   type( t_space ),      intent(in) :: g_space
   class( t_grid ),      intent(in) :: grid
+
+  ! The type-bound interface includes no_co. The writers use grid%io for MPI.
+  class( t_node_conf ), intent(in) :: no_co
 
   ! Precision to be used for diagnostics
   integer :: prec
