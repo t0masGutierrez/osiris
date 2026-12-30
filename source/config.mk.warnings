@@ -20,7 +20,7 @@ ifeq ("$(DISABLE_PARANOIA)","YES")
     #####################################################
     # Warnings that are suppressed for Intel Fortran 2003
     #####################################################
-    ifneq (,$(findstring ifort,$(F03)))
+    ifneq (,$(filter ifort mpiifort,$(notdir $(firstword $(F03)))))
 
       # warning #7416: Fortran 2003 does not allow this intrinsic procedure.
       F03 += -diag-disable 7416
