@@ -526,7 +526,7 @@ subroutine add_expression_load( this )
     integer :: i, i1, i2, i3
     
     real(p_k_fparse), dimension(p_max_dim) :: x_eval
-    real(p_double), dimension(p_x_dim) :: dx
+    real(p_double), dimension(p_max_dim) :: dx
     
     real( p_double ), dimension(:), pointer :: int_load
     real( p_double ) :: load
