@@ -1621,7 +1621,6 @@ subroutine advance_deposit_cyl_2d( this, emf, jay, energy, gdt, i0, i1, t )
   real(p_double), intent(in) :: t
 
   integer :: i, pp, np, ptrcur
-  real(p_double), dimension(p_x_dim)   :: xmin_g
   real(p_k_part), dimension(rank,p_cache_size) :: xbuf
   integer, dimension(rank,p_cache_size)        :: dxi
   real(p_k_part), dimension(p_cache_size)      :: rgamma
@@ -1635,8 +1634,6 @@ subroutine advance_deposit_cyl_2d( this, emf, jay, energy, gdt, i0, i1, t )
 
   ! executable statements
 
-  xmin_g(1) = this%g_box( p_lower, 1 )
-  xmin_g(2) = this%g_box( p_lower, 2 )
 
   shift_ix2 = this%my_nx_p(p_lower, 2) - 2
   dr  = this%dx(p_r_dim)
