@@ -1,0 +1,41 @@
+! A uniform field in periodic vacuum must keep its initial energy.
+node_conf
+{
+  node_number(1) = 1,
+  if_periodic(1) = .true.,
+}
+grid
+{
+  nx_p(1) = 32,
+}
+time_step
+{
+  dt = 0.125,
+  ndump = 1,
+}
+space
+{
+  xmin(1) = 0.0,
+  xmax(1) = 8.0,
+}
+time
+{
+  tmin = 0.0,
+  tmax = 0.5,
+}
+el_mag_fld
+{
+  init_b0(1) = 1.0,
+  init_e0(2) = 2.0,
+}
+emf_bound
+{
+}
+diag_emf
+{
+  ndump_fac_ene_int = 1,
+}
+particles
+{
+  num_species = 0,
+}

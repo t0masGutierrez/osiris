@@ -45,6 +45,22 @@ class OsirisTests(unittest.TestCase):
                 self.run_case(BIN / f"osiris-{dim}D.e", directory, [],
                               "Osiris run completed normally")
 
+    def test_uniform_field_energy(self):
+        # In a periodic vacuum each uniform field keeps its initial energy.
+        # The length is 8 and the energy is length * field**2 / 2.
+        deck = DECKS / "uniform-1d"
+        (self.directory / "os-stdin").write_bytes(deck.read_bytes())
+        self.run_case(BIN / "osiris-1D.e", self.directory, [],
+                      "Osiris run completed normally")
+        history = self.directory / "HIST" / "fld_ene"
+        rows = history.read_text().splitlines()[2:]
+        self.assertEqual(len(rows), 5)
+        for step, row in enumerate(rows):
+            with self.subTest(step=step):
+                # Iteration, time, B1, B2, B3, E1, E2, E3.
+                expected = [step, step / 8, 4, 0, 0, 0, 16, 0]
+                self.assertEqual([float(x) for x in row.split()], expected)
+
     def test_valid_input(self):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "input"],
