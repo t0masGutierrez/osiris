@@ -53,6 +53,7 @@ integer, parameter :: p_gaussian_spectrum     = 1
 integer, parameter :: p_lorentzian_spectrum   = 2
 integer, parameter :: p_line_spectrum         = 3
 
+! Only 3D builds have a second transverse axis for the speckle pattern.
 integer, parameter :: per_ndim = max(1, p_x_dim-1)
 
 type, extends(t_zpulse_wall) :: t_zpulse_speckle
@@ -94,7 +95,9 @@ end type t_zpulse_speckle
 
 interface fastforward
   module procedure fastforward_buff1d
+#if P_X_DIM == 3
   module procedure fastforward_buff1d2
+#endif
   module procedure fastforward_lorentzian_psd
 end interface
 
@@ -207,6 +210,7 @@ subroutine fastforward_buff1d( buff_1d, n, tn, ts, b, sigma, prng )
 end subroutine fastforward_buff1d
 !-------------------------------------------------------------------------------
 
+#if P_X_DIM == 3
 subroutine fastforward_buff1d2( buff_1d, n, tn, ts, b, sigma, prng )
   implicit none
   real(p_double), dimension(1:, 1:),     intent(inout) :: buff_1d
@@ -227,6 +231,7 @@ subroutine fastforward_buff1d2( buff_1d, n, tn, ts, b, sigma, prng )
   enddo
 
 end subroutine fastforward_buff1d2
+#endif
 !-------------------------------------------------------------------------------
 
 !-----------------------------------------------------------------------------------------
@@ -238,9 +243,7 @@ subroutine fastforward_lorentzian_psd( this, tn )
 
   integer :: ti, i, j
 
-  select case ( p_x_dim )
-
-  case ( 1, 2 )
+#if P_X_DIM < 3
     if ( this%speckle_type == p_cpurp ) then
 
       do ti = 1, tn
@@ -263,7 +266,7 @@ subroutine fastforward_lorentzian_psd( this, tn )
 
     endif
 
-  case ( 3 )
+#else
     if ( this%speckle_type == p_cpurp ) then
 
       do ti = 1, tn
@@ -287,7 +290,7 @@ subroutine fastforward_lorentzian_psd( this, tn )
       enddo
 
     endif
-  end select
+#endif
 end subroutine fastforward_lorentzian_psd
 !-------------------------------------------------------------------------------
 
@@ -301,9 +304,7 @@ subroutine new_phase_plate( this )
   ! local variables
   integer :: i, j
 
-  select case ( p_x_dim )
-
-  case ( 1, 2 )
+#if P_X_DIM < 3
 
     do i = 1, this%n_speckle(1)
 
@@ -319,7 +320,7 @@ subroutine new_phase_plate( this )
 
     enddo
 
-  case ( 3 )
+#else
 
     do i = 1, this%n_speckle(1)
       do j = 1, this%n_speckle(2)
@@ -337,7 +338,7 @@ subroutine new_phase_plate( this )
       enddo
     enddo
 
-  end select
+#endif
 
 end subroutine new_phase_plate
 !-----------------------------------------------------------------------------------------
@@ -433,8 +434,7 @@ subroutine new_gaussian_psd_timeseries( this )
   endif
 
 
-  select case ( p_x_dim )
-  case ( 1, 2 )
+#if P_X_DIM < 3
 
     if ( this%speckle_type == p_ssd ) then
       call copy_rpmssd_buffer_2d(this%buff_2d, this%buff_1d, nt, this%n_speckle(1), &
@@ -470,7 +470,7 @@ subroutine new_gaussian_psd_timeseries( this )
 
     endif
 
-  case ( 3 )
+#else
 
     if ( this%speckle_type == p_ssd ) then
       if ( this%laser_bandwidth(2) > 0 ) then
@@ -538,7 +538,7 @@ subroutine new_gaussian_psd_timeseries( this )
       endif
 
     endif
-  end select
+#endif
 
   call freemem( profile )
   call fft_cleanup()
@@ -578,6 +578,7 @@ end subroutine update_speckle_pattern_2d
 
 !-----------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------
+#if P_X_DIM == 3
 subroutine update_speckle_pattern_3d( wall_3d, per_mode_3d, phase, ns, lnx )
   implicit none
   real(p_double), dimension(1:, 1:, 1:),     intent(inout) :: wall_3d
@@ -613,6 +614,7 @@ subroutine update_speckle_pattern_3d( wall_3d, per_mode_3d, phase, ns, lnx )
   end do
   end do
 end subroutine update_speckle_pattern_3d
+#endif
 !-----------------------------------------------------------------------------------------
 
 
@@ -644,6 +646,7 @@ end subroutine update_ssd_buffer_2d
 
 !-----------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------
+#if P_X_DIM == 3
 subroutine update_ssd_buffer_3d( buff_3d, pp_3d, pmp_3d, phasemod_amplitude, pm_bw, nfm, ns, &
                         &        inj_time, beamlet_delay )
   implicit none
@@ -670,6 +673,7 @@ subroutine update_ssd_buffer_3d( buff_3d, pp_3d, pmp_3d, phasemod_amplitude, pm_
     enddo
   end do
 end subroutine update_ssd_buffer_3d
+#endif
 !-----------------------------------------------------------------------------------------
 
 
@@ -1610,6 +1614,7 @@ end subroutine init_static_modes_12d
 
 !-----------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------
+#if P_X_DIM == 3
 subroutine init_static_modes_3d( this, ti, b, g_x_range, nx_p_min, no_co )
   class( t_zpulse_speckle ),                intent(inout) :: this
   integer,                                  intent(in)    :: ti
@@ -1693,6 +1698,7 @@ subroutine init_static_modes_3d( this, ti, b, g_x_range, nx_p_min, no_co )
   call update_speckle_pattern_3d(this%per_wall_3d, this%per_mode_3d, this%buff_3d(:, :, :, ti), &
                   this%n_speckle(1:2), this%per_lnx(1:2))
 end subroutine init_static_modes_3d
+#endif
 !-----------------------------------------------------------------------------------------
 
 
@@ -1749,9 +1755,7 @@ subroutine init_zpulse_speckle( this, restart, t, dt, b, g_space, nx_p_min, no_c
 
       call get_x_bnd( g_space, g_x_range )
       ! alloc buffer storing the time varying phases
-      select case ( p_x_dim )
-
-      case ( 1, 2 )
+#if P_X_DIM < 3
         if ( this%speckle_type == p_ssd ) then
 
           call alloc( this%buff_2d, (/ 2, this%n_speckle(1), 1 /) )
@@ -1773,7 +1777,7 @@ subroutine init_zpulse_speckle( this, restart, t, dt, b, g_space, nx_p_min, no_c
         call alloc( this%per_wall_2d, (/ 4, this%per_lnx(1) /) )
         call alloc( this%per_mode_2d, (/ 4, this%n_speckle(1), this%per_lnx(1) /) )
 
-      case ( 3 )
+#else
         if ( this%speckle_type == p_ssd ) then
 
           call alloc( this%buff_3d, (/ 2, this%n_speckle(1), this%n_speckle(2), 1 /) )
@@ -1793,7 +1797,7 @@ subroutine init_zpulse_speckle( this, restart, t, dt, b, g_space, nx_p_min, no_c
         call alloc( this%pp_3d, (/ this % n_speckle(1), this % n_speckle(2) /) )
         call alloc( this%per_wall_3d, (/ 4, this%per_lnx(1), this%per_lnx(2) /) )
         call alloc( this%per_mode_3d, (/ 4, this%n_speckle(1)*this%n_speckle(2), this%per_lnx(1), this%per_lnx(2) /) )
-      end select
+#endif
 
       select case ( this%speckle_type )
 
@@ -1828,17 +1832,15 @@ subroutine init_zpulse_speckle( this, restart, t, dt, b, g_space, nx_p_min, no_c
 
         select case ( this%bandwidth_type )
         case ( p_line_spectrum )
-          select case ( p_x_dim )
-
-          case ( 1, 2 )
+#if P_X_DIM < 3
             call new_modulation_phase_2d( this%pmp_2d, this%nfm(1), this%rbuff )
             call update_ssd_buffer_2d( this%buff_2d, this%pp_2d, this%pmp_2d, this%phasemod_amplitude(:,1), this%pm_bw(:,1), &
                             &          this%nfm(1), this%n_speckle(1), inj_time, this%beamlet_delay(1) )
-          case ( 3 )
+#else
             call new_modulation_phase_3d( this%pmp_3d, this%nfm(1:2), this%rbuff )
             call update_ssd_buffer_3d( this%buff_3d, this%pp_3d, this%pmp_3d, this%phasemod_amplitude(:,1:2), this%pm_bw(:,1:2), &
                             &          this%nfm(1:2), this%n_speckle(1:2), inj_time, this%beamlet_delay(1:2) )
-          end select
+#endif
 
         case ( p_gaussian_spectrum )
           call check_for_fft_support()
@@ -1867,25 +1869,25 @@ subroutine init_zpulse_speckle( this, restart, t, dt, b, g_space, nx_p_min, no_c
                                               this%ar1_sigma(1), this%rbuff )
           enddo
 
-          if ( p_x_dim == 3 ) then
+#if P_X_DIM == 3
             this%buff_1d(2, 1) = this%rbuff%genrand_gaussian()
             do i = 2, this%nt
               this%buff_1d(2, i) = ar1process( this%buff_1d(2, i-1), this%ar1_rho(2), &
                                                 this%ar1_sigma(2), this%rbuff )
             enddo
-          endif
+#endif
 
           if ( restart .and. this%if_launch ) then
             tb    = floor(inj_time/this%dt_update_speckle)
             ind1  = floor(this%beamlet_delay(1) / this%dt_update_speckle)*this%n_speckle(1)
-            if ( p_x_dim == 3 ) then
+#if P_X_DIM == 3
               ind2 = floor(this%beamlet_delay(2) / this%dt_update_speckle)*this%n_speckle(2)
               call fastforward( this%buff_1d, this%nt, tb, (/ ind1, ind2 /), &
                               this%ar1_rho(1:2), this%ar1_sigma(1:2), this%rbuff )
-            else
+#else
               call fastforward( this%buff_1d, this%nt, tb, ind1, &
                               this%ar1_rho(1), this%ar1_sigma(1), this%rbuff )
-            endif
+#endif
           endif
 
           select case ( p_x_dim )
@@ -1920,13 +1922,11 @@ subroutine init_zpulse_speckle( this, restart, t, dt, b, g_space, nx_p_min, no_c
 !
 !      end select
 
-      select case ( p_x_dim )
-      !case ( 1 )
-      case ( 1, 2 )
+#if P_X_DIM < 3
         call init_static_modes_12d( this, ti, b, g_x_range, nx_p_min, no_co )
-      case ( 3 )
+#else
         call init_static_modes_3d( this, ti, b, g_x_range, nx_p_min, no_co )
-      end select
+#endif
     endif
 
     this%stud_rdc = 1.0_p_double
@@ -2125,8 +2125,10 @@ subroutine launch_zpulse_speckle( this, emf, g_space, &
     case(2)
       call launch_em_speckle_2d( this, emf%b, g_space, nx_p_min, t, dt, no_co )
 
+#if P_X_DIM == 3
     case(3)
       call launch_em_speckle_3d( this, emf%b, g_space, nx_p_min, t, dt, no_co )
+#endif
 
     end select
 
@@ -2148,8 +2150,10 @@ subroutine launch_zpulse_speckle( this, emf, g_space, &
       case(2)
         call launch_em_speckle_2d( this, emf%b, g_space, nx_p_min, t, dt, no_co )
 
+#if P_X_DIM == 3
       case(3)
         call launch_em_speckle_3d( this, emf%b, g_space, nx_p_min, t, dt, no_co )
+#endif
 
       end select
 
@@ -2294,6 +2298,7 @@ end subroutine update_and_get_buffer_index_12d
 
 !-----------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------
+#if P_X_DIM == 3
 subroutine update_and_get_buffer_index_3d( this, ti, dt )
   implicit none
   class( t_zpulse_speckle ), intent(inout) :: this
@@ -2372,6 +2377,7 @@ subroutine update_and_get_buffer_index_3d( this, ti, dt )
   endif
 
 end subroutine update_and_get_buffer_index_3d
+#endif
 !-----------------------------------------------------------------------------------------
 
 !-----------------------------------------------------------------------------------------
@@ -2561,6 +2567,7 @@ end subroutine launch_em_speckle_2d
 
 !-----------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------
+#if P_X_DIM == 3
 subroutine launch_em_speckle_3d( this, b, g_space, nx_p_min, t, dt, no_co )
 
   implicit none
@@ -2675,6 +2682,7 @@ subroutine launch_em_speckle_3d( this, b, g_space, nx_p_min, t, dt, no_co )
   endif
 
 end subroutine launch_em_speckle_3d
+#endif
 !-----------------------------------------------------------------------------------------
 
 !-----------------------------------------------------------------------------------------
