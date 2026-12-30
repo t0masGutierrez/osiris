@@ -900,8 +900,7 @@ subroutine deposit_current_cathode( this, ip0, ip1, jay, gdt )
     enddo
 
     ! Get previous position and deposit current
-    select case ( p_x_dim )
-    case(1)
+#if P_X_DIM == 1
 
        do k = 1, npar
        tmp_xold(1,k)  = this%species%x(1,ip + k - 1) - tmp_p(1,k)*tmp_rg(k)*dt_dx(1)
@@ -914,7 +913,7 @@ subroutine deposit_current_cathode( this, ip0, ip1, jay, gdt )
             tmp_q, tmp_rg, tmp_p, npar,  gdt)
 
 
-    case(2)
+#elif P_X_DIM == 2
        do k = 1, npar
        tmp_xold(1,k)  = this%species%x(1,ip + k - 1) - tmp_p(1,k)*tmp_rg(k)*dt_dx(1)
        tmp_xold(2,k)  = this%species%x(2,ip + k - 1) - tmp_p(2,k)*tmp_rg(k)*dt_dx(2)
@@ -928,7 +927,7 @@ subroutine deposit_current_cathode( this, ip0, ip1, jay, gdt )
             this%species%ix(:, ip:), this%species%x(:, ip:), &
             tmp_q, tmp_rg, tmp_p, npar, gdt)
 
-    case(3)
+#elif P_X_DIM == 3
        do k = 1, npar
        tmp_xold(1,k)  = this%species%x(1,ip + k - 1) - tmp_p(1,k)*tmp_rg(k)*dt_dx(1)
        tmp_xold(2,k)  = this%species%x(2,ip + k - 1) - tmp_p(2,k)*tmp_rg(k)*dt_dx(2)
@@ -943,7 +942,7 @@ subroutine deposit_current_cathode( this, ip0, ip1, jay, gdt )
             tmp_dxi, tmp_xold, &
             this%species%ix(:, ip:), this%species%x(:, ip:), tmp_q, &
             npar, gdt)
-    end select
+#endif
 
    enddo
 
@@ -1274,9 +1273,8 @@ subroutine create_particles_cathode( this, t, dt, coords )
      xnewpart (this%dir ) = this%nppos
      ixnewpart(this%dir)  = this%inppos - this%species%my_nx_p( p_lower, this%dir ) + 1
 
-     select case (p_x_dim)
 
-     case (1) ! Inject in 1D
+#if P_X_DIM == 1
 
       qnewpart = den
 
@@ -1287,7 +1285,7 @@ subroutine create_particles_cathode( this, t, dt, coords )
 
       endif
 
-     case (2) ! Inject in 2D
+#elif P_X_DIM == 2
 
       do j = range(p_lower, 1), range( p_upper, 1)
          x_cell_perp(1) = gpos_min(1) + (j-1)*dxp(1)
@@ -1313,7 +1311,7 @@ subroutine create_particles_cathode( this, t, dt, coords )
          enddo
       enddo
 
-     case(3)
+#elif P_X_DIM == 3
 
       do j1 = range(p_lower, 1), range( p_upper, 1)
         x_cell_perp(1) = gpos_min(1) + (j1-1)*dxp(1)
@@ -1345,7 +1343,7 @@ subroutine create_particles_cathode( this, t, dt, coords )
         enddo
       enddo
 
-     end select
+#endif
 
     endif
 
