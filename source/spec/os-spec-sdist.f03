@@ -86,7 +86,7 @@ subroutine read_nml_spec_sdist( this, input_file )
         write(0,*) "   Error reading spin distribution information"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
      SCR_ROOT("   - spin distribution parameters missing, initializing particles isotropically")
@@ -167,7 +167,7 @@ subroutine read_nml_spec_sdist( this, input_file )
         write(0,*) "   invalid sdist_type, valid values are 'isotropic' and 'fixed dir'"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
   end select
 
 end subroutine read_nml_spec_sdist

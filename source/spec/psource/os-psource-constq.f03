@@ -319,7 +319,7 @@ subroutine read_input_constq( this, input_file, coordinates )
       write(0,*) "   Using constant charge particles is not (yet) supported for cylindrical geometry"
       write(0,*) "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! No changes to the input file from standard injection
@@ -334,7 +334,7 @@ subroutine read_input_constq( this, input_file, coordinates )
         write(0,"(A,I0,A,I0)") "    -> sample_rate(",i,") = ", this%sample_rate(i)
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   enddo
 
@@ -350,7 +350,7 @@ subroutine read_input_constq( this, input_file, coordinates )
           write(0,*) "   'channel' density psource cannot be used with constant charge injection in 3D"
           write(0,*) "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
       endif
 
     case (p_sphere)
@@ -360,7 +360,7 @@ subroutine read_input_constq( this, input_file, coordinates )
           write(0,*) "   'sphere' density psource cannot be used with constant charge injection in 2D and 3D"
           write(0,*) "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
       endif
 
     case default

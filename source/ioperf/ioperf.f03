@@ -448,7 +448,7 @@ subroutine ReadInput( no_co, test_set )
       endif
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   grid = "-"
@@ -466,7 +466,7 @@ subroutine ReadInput( no_co, test_set )
       write(0,*) "Error reading test_set parameters"
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   SCR_ROOT('Finished reading input file. ')
@@ -487,7 +487,7 @@ subroutine ReadInput( no_co, test_set )
       write(0,*) "Error reading test_set parameters, no grid dimensions supplied"
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   n_format = 0
@@ -557,7 +557,7 @@ subroutine ReadInput( no_co, test_set )
         if ( mpi_node() == 0 ) then
           write(0,*) "(*error*) Invalid format value, must be one of 'zdf' or 'hdf5'."
         endif
-        stop
+        call abort_program( p_err_invalid )
         iformat = -1
       end select
 
@@ -572,7 +572,7 @@ subroutine ReadInput( no_co, test_set )
               write(0,*) "Error in global simulation parameters"
               write(0,*) "parallel_io type 'posix' not supported by 'hdf5' file format, aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
           endif
 
           iparallel_io = DIAG_POSIX
@@ -584,7 +584,7 @@ subroutine ReadInput( no_co, test_set )
           if ( mpi_node() == 0 ) then
             write(0,*) "(*error*) Invalid parallel_io value, must be one of 'mpi', 'posix', 'independent' or 'collective'."
           endif
-          stop
+          call abort_program( p_err_invalid )
           iparallel_io = DIAG_MPI
         end select
 
@@ -602,7 +602,7 @@ subroutine ReadInput( no_co, test_set )
             if ( mpi_node() == 0 ) then
               write(0,*) "(*error*) Invalid merge_type value, must be one of 'none', 'point2point' or 'gather'."
             endif
-            stop
+            call abort_program( p_err_invalid )
             imerge_type = p_none
           end select
           
@@ -618,7 +618,7 @@ subroutine ReadInput( no_co, test_set )
                   if ( mpi_node() == 0 ) then
                     write(0,*) '(*error*) Invalid n_merge value. n_merge must divide partition sizes evenly.'
                   endif
-                  stop
+                  call abort_program( p_err_invalid )
                 endif
                 j = j * in_merge(i)
               enddo
@@ -626,7 +626,7 @@ subroutine ReadInput( no_co, test_set )
                 if ( mpi_node() == 0 ) then
                   write(0,*) '(*error*) Invalid n_merge value. n_merge must be >1 in at least one direction.'
                 endif
-                stop
+                call abort_program( p_err_invalid )
               endif
 
               ! Store test

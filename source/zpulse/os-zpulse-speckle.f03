@@ -718,7 +718,7 @@ subroutine check_for_fft_support()
     write(0,*)  "   'Gaussian' bandwidth_type not supported."
     write(0,*)  "   aborting..."
   endif
-  stop
+  call abort_program( p_err_invalid )
 #endif
 end subroutine check_for_fft_support
 !-----------------------------------------------------------------------------------------
@@ -906,7 +906,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       endif
       print *, "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_zpulse_speckle, iostat = ierr)
@@ -916,7 +916,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  "   Error reading zpulse_speckle parameters"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%a0         = a0
@@ -932,7 +932,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  "   pol must be in the range [-1,0,+1]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%pol_type  = pol_type
   this%pol = real( pol * pi_180, p_double )
@@ -946,7 +946,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  "   chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   if (chirp_period == 0) then
     if ( mpi_node() == 0 ) then
@@ -955,7 +955,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  "   chirp_period cannot be zero"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%chirp_order     = chirp_order
   this%chirp_coefs     = chirp_coefs
@@ -974,7 +974,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  '   propagation must be either "forward" or "backward"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   ! Launch direction
@@ -985,7 +985,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  "   direction must be in the range [1 .. x_dim]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%direction = direction
 
@@ -1000,7 +1000,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
           write(0,*)  "   spatial_tilt has not been implemented yet."
           write(0,*)  "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
         !if (( spatial_tilt(i) < -45.0_p_double ) .or. (spatial_tilt(i) > 45.0_p_double )) then
         !  if ( mpi_node() == 0 ) then
         !    write(0,*)  ""
@@ -1066,7 +1066,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   tenv_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case ("math")
@@ -1081,7 +1081,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   tenv_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     call setup(this%tenv_math_func, trim(tenv_math_func), (/'t'/), ierr)
@@ -1092,7 +1092,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   Supplied tenv_math_func failed to compile'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case default
@@ -1103,7 +1103,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  '   "sin2" or "math".'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
 
@@ -1115,7 +1115,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   n_speckle must be greater than zero'
         write(0,*)  '   aborting...'
       endif
-        stop
+        call abort_program( p_err_invalid )
     endif
   enddo
   this%n_speckle = n_speckle
@@ -1151,7 +1151,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   duty_cycle must not be smaller than zero'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
     if ( (abs(stud_jitter) + duty_cycle) > 100. ) then
       if ( mpi_node() == 0 ) then
@@ -1159,7 +1159,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   Error in zpulse_speckle parameters'
         write(0,*)  '   (stud_jitter+duty_cycle) must be less than 100 (%)'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
     if ( abs(stud_jitter) > duty_cycle ) then
       if ( mpi_node() == 0 ) then
@@ -1167,7 +1167,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   Error in zpulse_speckle parameters'
         write(0,*)  '   stud_jitter must be smaller than duty_cycle'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
     this%duty_cycle = duty_cycle / 100.
     this%stud_jitter = abs(stud_jitter) / 100.
@@ -1185,7 +1185,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  '   tenv_type must be one of the following'
         write(0,*)  '   polynomial, sin2, gaussian or math'
       endif
-      stop
+      call abort_program( p_err_invalid )
     end select
 
     ! change some default values for stud pulses
@@ -1226,7 +1226,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
       write(0,*)  "   Boundary condition must be open ('vpml' or 'lindman') in the speckle launching the pulse."
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%launch_time    = launch_time
@@ -1279,7 +1279,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
           write(0,*)  "   Please contact the development team if you need more frequency bands."
           write(0,*)  "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
       endif
       this%nfm(i) = nfm(i)
 
@@ -1302,7 +1302,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
             write(0,*)  "   phasemod_amplitude must be greater than 0"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
       enddo
@@ -1329,7 +1329,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
             write(0,*)  "   must be greater than zero when using Gaussian (default) spectrum"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
         ! 2 * how many times updating the speckle pattern, because the amplitude in ISI is a complex number
         this%nt = ceiling( recurrence_time / this%dt_update_speckle )
@@ -1346,7 +1346,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
           write(0,*)  "   default, gaussian and lorentzian."
           write(0,*)  "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
       end select
 
     case ( 'ssd', 'cprp' )
@@ -1359,7 +1359,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
             write(0,*)  "   color_cycle must be greater than 0"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
       enddo
       this%color_cycle = color_cycle
@@ -1395,7 +1395,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
             write(0,*)  "   must be greater than zero when using Gaussian spectrum"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
         tot_t = 0.0
         do i=1, per_ndim
@@ -1441,7 +1441,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
           write(0,*)  "   line, default, Gaussian or Lorentzian"
           write(0,*)  "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
       end select
 
     case ( 'cpurp' )
@@ -1459,7 +1459,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
             write(0,*)  "   must be greater than zero when using CPURP spectrum"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         ! 2 * how many times updating the speckle pattern, because the amplitude in ISI is a complex number
@@ -1479,7 +1479,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
           write(0,*)  "   default, gaussian and lorentzian."
           write(0,*)  "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
       end select
 
     !case ( 'file' )
@@ -1497,7 +1497,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  "   cpp, rpp or default (not set in inputdeck)"
         write(0,*)  "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     end select
 
   else
@@ -1510,7 +1510,7 @@ subroutine read_input_zpulse_speckle( this, input_file, g_space, bnd_con, period
         write(0,*)  "   'rpp' or 'cpp' speckle_type is used"
         write(0,*)  "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   endif

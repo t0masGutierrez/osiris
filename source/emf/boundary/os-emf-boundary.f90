@@ -241,14 +241,14 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
       print *, "Error: emf_bound parameters missing"
     endif
     print *, "aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_emf_bound, iostat = ierr)
   if (ierr /= 0) then
     print *, "Error reading emf_bound parameters"
     print *, "aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! Read boundary condition types
@@ -277,7 +277,7 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
                         '", valid values are "conducting", "axial", "lindman", "vpml", "open", "pec", "pmc" and "reflecting"'
                print *, '   aborting...'
             endif
-            stop
+            call abort_program( p_err_invalid )
       end select
     enddo
   enddo
@@ -293,7 +293,7 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
            print *, "   Error reading emf_bound parameters, dir = ", i, ", wall = ", j
            print *, "   Invalid or no boundary conditions specified."
            print *, "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
 
          elseif (this%type(j,i) == p_bc_periodic) then
            print *, ""
@@ -301,7 +301,7 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
            print *, "   Periodic boundaries cannot be specified unless global periodic"
            print *, "   boundaries were set in the node_conf section"
            print *, "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
 
          endif
        enddo
@@ -324,7 +324,7 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
            print *, "   one direction (Lindman bound. cond. already specified"
            print *, "   for dir =",have_lind, ")."
            print *, "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
 
         else
 
@@ -344,7 +344,7 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
            print "(A)",    "   Cylindrical axial boundaries can only be specified for"
            print "(A,I0)", "   the lower boundary of dimension ",p_r_dim
            print "(A)",    "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
 
        endif
      enddo
@@ -375,7 +375,7 @@ subroutine read_input_emf_bound( this, input_file, periodic, if_move )
            print *, "   Error reading emf_bound parameters, dir = ", i
            print *, "   Conducting or reflecting boundaries contacting with VPML are not implemented yet."
            print *, "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
 
        endif
 

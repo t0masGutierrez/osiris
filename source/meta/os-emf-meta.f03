@@ -228,11 +228,11 @@ subroutine read_input_meta( this, input_file, periodic, if_move, grid )
 	 if (ierr /= 0) then
 	   print *, "Error reading pgc parameters"
 	   print *, "aborting..."
-	   stop
+	   call abort_program( p_err_invalid )
 	 endif
    else
 	 SCR_ROOT(" - no pgc parameters specified")
-     stop
+     call abort_program( p_err_invalid )
    endif
 
    this%w0          = w0

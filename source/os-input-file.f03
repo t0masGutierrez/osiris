@@ -104,7 +104,7 @@ subroutine directly_set_input( input_file, synthetic_input, comm, involve_mpi)
   if ( len(synthetic_input) > p_max_input_file_size ) then
     ! we could grow the buffer instead, but this will never happen
     write(0,*) "Input file buffer too small, aborting."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   if( involve_mpi ) then
@@ -115,12 +115,12 @@ subroutine directly_set_input( input_file, synthetic_input, comm, involve_mpi)
       call mpi_comm_rank( comm, mpi_rank, ierr )
       if ( ierr /= 0 ) then
         write(0,*) 'MPI Error'
-        stop
+        call abort_program( p_err_mpi )
       endif
       call mpi_comm_size( comm, mpi_size, ierr )
       if ( ierr /= 0 ) then
         write(0,*) 'MPI Error'
-        stop
+        call abort_program( p_err_mpi )
       endif
     endif
   endif
@@ -142,7 +142,7 @@ subroutine directly_set_input( input_file, synthetic_input, comm, involve_mpi)
     call mpi_bcast( input_file%data_size, 1, MPI_INTEGER, 0, comm, ierr )
       if ( ierr /= 0 ) then
         write(0,*) '(*error*) MPI Error'
-        stop
+        call abort_program( p_err_mpi )
       endif
 
     ! broadcast data
@@ -150,7 +150,7 @@ subroutine directly_set_input( input_file, synthetic_input, comm, involve_mpi)
               comm, ierr )
       if ( ierr /= 0 ) then
         write(0,*) '(*error*) MPI Error'
-        stop
+        call abort_program( p_err_mpi )
       endif
     endif
   endif
@@ -194,12 +194,12 @@ subroutine open_input_file( input_file, fname, comm )
     call mpi_comm_rank( comm, mpi_rank, ierr )
     if ( ierr /= 0 ) then
       write(0,*) 'MPI Error'
-      stop
+      call abort_program( p_err_mpi )
     endif
     call mpi_comm_size( comm, mpi_size, ierr )
     if ( ierr /= 0 ) then
       write(0,*) 'MPI Error'
-      stop
+      call abort_program( p_err_mpi )
     endif
   endif
 
@@ -213,7 +213,7 @@ subroutine open_input_file( input_file, fname, comm )
 
   if ( ierr /= 0 ) then
     write(0,*) '(*error*) Unable to read input file : file not found or unreadable'
-      stop
+      call abort_program( p_err_invalid )
   endif
 
   line = 0
@@ -255,7 +255,7 @@ subroutine open_input_file( input_file, fname, comm )
         write(0,*) "error processing input file, '{' must follow section name"
         write(0,*) "text : ", trim(linebuffer)
         write(0,*) "line : ", line
-        stop
+        call abort_program( p_err_invalid )
       endif
       pos = 1
       else ! { is in the same line
@@ -284,7 +284,7 @@ subroutine open_input_file( input_file, fname, comm )
         write(0,*) "(*error*) error processing input file, the section is too long"
         write(0,*) "text : ", trim(linebuffer)
         write(0,*) "line : ", line
-        stop
+        call abort_program( p_err_invalid )
       else
         write(nml_size,'(i6)') input_file%pos - nml_start
       endif
@@ -301,7 +301,7 @@ subroutine open_input_file( input_file, fname, comm )
   ! check if all namelists were properly closed
   if ( in_namelist ) then
      write(0,*) "(*error*) error processing input file, end of file reached with unterminated input section."
-     stop
+     call abort_program( p_err_invalid )
   endif
 
     ! get the total size of the processed data
@@ -318,7 +318,7 @@ subroutine open_input_file( input_file, fname, comm )
   call mpi_bcast( input_file%data_size, 1, MPI_INTEGER, 0, comm, ierr )
     if ( ierr /= 0 ) then
       write(0,*) '(*error*) MPI Error'
-      stop
+      call abort_program( p_err_mpi )
     endif
 
   ! broadcast data
@@ -326,7 +326,7 @@ subroutine open_input_file( input_file, fname, comm )
             comm, ierr )
     if ( ierr /= 0 ) then
       write(0,*) '(*error*) MPI Error'
-      stop
+      call abort_program( p_err_mpi )
     endif
   endif
 
@@ -354,7 +354,7 @@ subroutine check_io_err( ierr, line )
          write(0,*) "(*error*) I/O error #", ierr
       endif
 
-      stop
+      call abort_program( p_err_invalid )
    endif
 
 end subroutine check_io_err
@@ -379,7 +379,7 @@ subroutine store( input_file, str )
   if ( input_file%pos + l > p_max_input_file_size ) then
   ! we could grow the buffer instead, but this will never happen
   write(0,*) "Input file buffer too small, aborting."
-  stop
+  call abort_program( p_err_invalid )
   endif
 
   do i = 1, len(str)
@@ -411,7 +411,7 @@ subroutine store_pos( input_file, str, pos )
   if ( pos + l > p_max_input_file_size ) then
   ! we could grow the buffer instead, but this will never happen
   write(0,*) "Input file buffer too small, aborting."
-  stop
+  call abort_program( p_err_invalid )
   endif
 
   do i = 1, len(str)

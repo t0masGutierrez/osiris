@@ -2136,7 +2136,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
             endif
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     read (input_file%nml_text, nml = nl_emf_solver, iostat = ierr)
@@ -2145,7 +2145,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
             write(0,*) "Error reading Customized (Fei) EMF solver parameters"
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     ! solver type
@@ -2155,7 +2155,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
             print *, "Solver order must be a positive even number"
             print *, "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     select case( trim(type) )
@@ -2176,7 +2176,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
                 print *, "Number of solver coefficients must be larger than half of solver order"
                 print *, "aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
         endif
             
         if (disp_out(input_file)) then
@@ -2196,7 +2196,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
                 print *, "Number of solver coefficients must be larger than half of solver order"
                 print *, "aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
         endif
 
         if (disp_out(input_file)) then
@@ -2214,7 +2214,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
                 print *, "Number of solver coefficients must be larger than half of solver order"
                 print *, "aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
         endif
 
         if (disp_out(input_file)) then
@@ -2234,7 +2234,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
                 write(0,*) "Number of solver coefficients must be greater than zero"
                 write(0,*) "aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
         endif
 
         if (disp_out(input_file)) then
@@ -2250,7 +2250,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
             write(0,*) "Available solver types are 'standard', 'bump', 'xu', 'dual' and 'customized-coef'"
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
 
     end select
 
@@ -2304,7 +2304,7 @@ subroutine read_input_fei( this, input_file, dx, dt )
                 write(0,*) "filter_limit and filter_width must be set between 0 and 1"
                 write(0,*) "aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
 
         else
 

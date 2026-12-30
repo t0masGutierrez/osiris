@@ -224,14 +224,14 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
     print *, "Error: cathode parameters missing"
   endif
     print *, "aborting..."
-  stop
+  call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_cathode, iostat = ierr)
   if (ierr /= 0) then
   print *, "Error reading cathode parameters"
   print *, "aborting..."
-  stop
+  call abort_program( p_err_invalid )
   endif
 
   ! check the direction and the wall parameters
@@ -302,14 +302,14 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
       write(0,*) "(*error*) 'gauss_width' must be specified and > 0.0 when using ", &
            "the gaussian profile."
       write(0,*) "(*error*) bailing out..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if (this%gauss_w0 <= 0.0) then
       write(0,*) "(*error*) invalid transverse profile for cathode."
       write(0,*) "(*error*) 'gauss_w0' must be specified and > 0.0 when using the gaussian profile"
       write(0,*) "(*error*) bailing out..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     case ( "step" )
@@ -321,7 +321,7 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
       write(0,*) "(*error*) 'gauss_width' must be specified and > 0.0 when using ", &
            "the step profile."
       write(0,*) "(*error*) bailing out..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     case ( "thruster" )
@@ -334,14 +334,14 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
       write(0,*) "(*error*) 'gauss_width' must be specified and > 0.0 when using ", &
            "the thruster profile."
       write(0,*) "(*error*) bailing out..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if (this%gauss_w0 <= 0.0) then
       write(0,*) "(*error*) invalid transverse profile for cathode."
       write(0,*) "(*error*) 'gauss_w0' must be specified and > 0.0 when using the thruster profile"
       write(0,*) "(*error*) bailing out..."
-      stop
+      call abort_program( p_err_invalid )
     endif
     case ( "channel" )
     this%prof_type = p_channel
@@ -351,14 +351,14 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
     if ( this%channel_r0 <= 0.0 ) then
       write(0,*) "(*error*) Invalid channel_r0 value, must be > 0.0"
       write(0,*) "(*error*) aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%channel_depth  = channel_depth
     if ( this%channel_depth < 0.0 ) then
       write(0,*) "(*error*) Invalid channel_depth value, must be >= 0.0"
       write(0,*) "(*error*) aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%channel_size   = channel_size
@@ -366,7 +366,7 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
       write(0,*) "(*error*) Invalid channel diameter (channel_size) value"
       write(0,*) "(*error*) must be > 0.0"
       write(0,*) "(*error*) aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%channel_wall   = channel_wall
@@ -385,7 +385,7 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
     write(0,*) "(*error*) 'center' must be specified when using any profile other ", &
                           "than uniform."
     write(0,*) "(*error*) bailing out..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   if (( this%center(2) <= -huge(1.0_p_double)) .and. ( p_x_dim > 2 )) then
@@ -393,7 +393,7 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
     write(0,*) "(*error*) 'center' must be specified for the two transverse directions ", &
                "when using any profile other than uniform."
     write(0,*) "(*error*) bailing out..."
-    stop
+    call abort_program( p_err_invalid )
   endif
   endif
 
@@ -409,7 +409,7 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
     write(0,*) "(*error*) Invalid fluid momentum for cathode species."
     write(0,*) "(*error*) Only uniform fluid momenta are supported."
     write(0,*) "(*error*) bailing out..."
-  stop
+  call abort_program( p_err_invalid )
   endif
 
   if ( (wall == p_lower .and. pspecies%udist%ufl(dir) <= 0 ) .or. &
@@ -417,7 +417,7 @@ subroutine read_input_cathode( this, input_file, pspecies, spname, periodic, if_
    write(0,*) "(*error*) Invalid fluid momentum for cathode species."
    write(0,*) "(*error*) Injection fluid momentum must point into the box."
    write(0,*) "(*error*) bailing out..."
-   stop
+   call abort_program( p_err_invalid )
   endif
 
   ! Associate species with cathode

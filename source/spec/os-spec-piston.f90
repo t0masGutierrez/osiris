@@ -146,14 +146,14 @@ subroutine read_nml_pst( this, input_file )
   if ( ierr /= 0 ) then
 	print *, "   No piston parameters specified."
 	print *, "   aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_piston, iostat = ierr)
   if (ierr /= 0) then
 	print *, "   Error reading piston parameters."
 	print *, "   aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
   
   ! setup of piston values
@@ -163,7 +163,7 @@ subroutine read_nml_pst( this, input_file )
 	print *, "   Error reading piston parameters - v."
 	print *, "   v should be greater than zero."
 	print *, "   aborting..."
-	stop          
+	call abort_program( p_err_invalid )
   endif
 
   if ( updown == p_sp_piston_down ) v = -v
@@ -182,7 +182,7 @@ subroutine read_nml_pst( this, input_file )
 	print *, "   Error reading piston parameters - start_/stop_ time."
 	print *, "   Stop_time must be greater than start_time. "
 	print *, "   aborting..."
-	stop          
+	call abort_program( p_err_invalid )
   endif
 
   if ( dim > p_x_dim) then
@@ -190,7 +190,7 @@ subroutine read_nml_pst( this, input_file )
 	print *, "   Error reading piston parameters - dim."
 	print *, "   dim > p_x_dim. "
 	print *, "   aborting..."
-	stop          
+	call abort_program( p_err_invalid )
   endif
 
   if ( updown /= p_sp_piston_up .AND. updown /= p_sp_piston_down) then
@@ -198,7 +198,7 @@ subroutine read_nml_pst( this, input_file )
 	print *, "   Error reading piston parameters - updown."
 	print *, "   updown must be either of 1, 2. "
 	print *, "   aborting..."
-	stop          
+	call abort_program( p_err_invalid )
   endif
   select case ( profile_type )
 	case ( p_sp_piston_uniform_str )
@@ -209,7 +209,7 @@ subroutine read_nml_pst( this, input_file )
 		print *, "   Error reading piston parameters - profile_type"
 		print *, "   It does not make sense to use f_parser for a 1D run."
 		print *, "   aborting..."
-		stop          
+		call abort_program( p_err_invalid )
 	  endif
 	  this%profile_type = p_sp_piston_fparser
 
@@ -222,7 +222,7 @@ subroutine read_nml_pst( this, input_file )
 	  endif
 	case default
 	  ERROR('Invalid profile_type_piston specified')
-	  stop
+	  call abort_program( p_err_invalid )
   end select
   
   ! calculate constannt values
@@ -427,7 +427,7 @@ end subroutine cleanup_buffers_pst
                   print *, "Two or more piston of the same species and oposite direction"
                   print *, "get too close to each other (<c * dt)"
                   print *, "Abort..."
-                  stop
+                  call abort_program( p_err_invalid )
                 endif
               endif !oposit rirections
 

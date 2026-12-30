@@ -521,7 +521,7 @@ subroutine read_input_grid( this, input_file, partition )
       endif
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_grid, iostat = ierr)
@@ -530,7 +530,7 @@ subroutine read_input_grid( this, input_file, partition )
       write(0,*) "Error reading grid parameters"
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! validate global grid parameters
@@ -543,7 +543,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "(also check the number of dimensions of the binary)"
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   enddo
 
@@ -560,7 +560,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "Invalid coordinates, cylindrical coordinates "
         write(0,*) "are only available in 2D."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case ( "cartesian" )
@@ -573,7 +573,7 @@ subroutine read_input_grid( this, input_file, partition )
       write(0,*) "Invalid coordinates, coordinates must be:"
       write(0,*) "'cartesian' (1D, 2D, 3D) or 'cylindrical' (2D)"
     endif
-    stop
+    call abort_program( p_err_invalid )
 
   end select
 
@@ -605,7 +605,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "n_dynamic must be >= 1 when using dynamic load balancing"
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
     this%n_dynamic = n_dynamic
 
@@ -623,7 +623,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "lb_gather must be 'sum' or 'max' when using dynamic load balancing"
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     end select
 
   case("expression")
@@ -645,7 +645,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "Error compiling spatial_loaddensity"
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case default
@@ -654,7 +654,7 @@ subroutine read_input_grid( this, input_file, partition )
       write(0,*) "Invalid lb_type selected."
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   if ( this%lb_type /= p_no_load_balance ) then
@@ -674,7 +674,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "direction specified"
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     ! store cell weight
@@ -686,7 +686,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "cell_weight must be >= 0."
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   endif
 
@@ -711,7 +711,7 @@ subroutine read_input_grid( this, input_file, partition )
       write(0,*) "io_merge_type must be one of 'none', 'point2point', or 'gather'"
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   do i = 1, this%x_dim
@@ -722,7 +722,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "io_nmerge(:) must be >= 1 in all directions."
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if ( mod(partition(i), io_nmerge(i) ) /= 0 ) then
@@ -731,7 +731,7 @@ subroutine read_input_grid( this, input_file, partition )
         write(0,*) "io_nmerge(:) must divide number of nodes in parallel partition exactly."
         write(0,*) "aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this % io % n_merge(i) = io_nmerge(i)
@@ -1242,7 +1242,7 @@ subroutine test_partition_grid( this, no_co, gc_num )
      write(0,'(A,I0)') '(*error*) Too many partitions along direction ', i
      write(0,       *) '(*error*) nx = ', this%g_nx(i), ' n_nodes = ', nx( no_co, i ), &
              ' mininum grid cells/node = ', min_nx
-     stop
+     call abort_program( p_err_invalid )
     endif
 
   enddo

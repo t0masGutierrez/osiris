@@ -372,7 +372,7 @@ subroutine system_init( options )
     call mpi_init( ierr )
     if ( ierr /= MPI_SUCCESS ) then
       write(0,'(A)') "(*error*) Unable to initialize MPI"
-      stop
+      stop 1
     endif
 
     ! set the os_mpi_started flag to true

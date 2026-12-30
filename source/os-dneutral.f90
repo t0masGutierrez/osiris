@@ -111,7 +111,7 @@ subroutine read_nml_diag_neutral( this, input_file)
     if (ierr /= 0) then
       print *, "Error reading diag_neutral parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     if (disp_out(input_file)) then
@@ -132,7 +132,7 @@ subroutine read_nml_diag_neutral( this, input_file)
   if ( ierr /= 0 ) then
      print *, "(*error*) Invalid report"
 	 print *, "(*error*) aborting..."
-	 stop
+	 call abort_program( p_err_invalid )
   endif
 
 end subroutine read_nml_diag_neutral

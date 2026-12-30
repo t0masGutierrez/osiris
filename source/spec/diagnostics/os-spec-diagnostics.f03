@@ -1007,7 +1007,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
     print *, ""
     print *, "   Error reading diag_species parameters "
     print *, "   aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
   else
     if (disp_out(input_file)) then
@@ -1091,7 +1091,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
 
   if (n_ene_bins > p_max_n_ene_bins) then
   print *, "(*error*) n_ene_bins must be <= ", p_max_n_ene_bins
-  stop
+  call abort_program( p_err_invalid )
   endif
 
   this%phasespaces%n_ene_bins = n_ene_bins
@@ -1142,7 +1142,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
     if ( .not. file_exists(file_tags)) then
      print *, "(*error*) ndump_fac_tracks is set but tags file '"//trim(file_tags)// &
           "' cannot be found."
-     stop
+     call abort_program( p_err_invalid )
     endif
 
     this%tracks%ifdmp_tracks_efl = ifdmp_tracks_efl
@@ -1158,7 +1158,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
 
   if ( ndump_fac_tracks > 0 ) then
     print *, "(*error*) Tracks are not supported in this version"
-    stop
+    call abort_program( p_err_invalid )
   endif
 
 #endif
@@ -1191,7 +1191,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
   if ( ierr /= 0 ) then
      write(0,*) "(*error*) diag_species section:"
      write(0,*) "(*error*) Invalid report, aborting..."
-   stop
+   call abort_program( p_err_invalid )
   endif
 
   call new( this%rep_cell_avg, rep_cell_avg, this % report_quants, &
@@ -1200,7 +1200,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
   if ( ierr /= 0 ) then
      write(0,*) "(*error*) diag_species section:"
      write(0,*) "(*error*) Invalid cell average report, aborting..."
-   stop
+   call abort_program( p_err_invalid )
   endif
 
   call new( this%rep_udist, rep_udist, p_rep_udist, &
@@ -1209,7 +1209,7 @@ subroutine read_input_diag_species( this, input_file, gamma )
   if ( ierr /= 0 ) then
      write(0,*) "(*error*) diag_species section:"
      write(0,*) "(*error*) Invalid cell average report, aborting..."
-   stop
+   call abort_program( p_err_invalid )
   endif
 
 end subroutine read_input_diag_species

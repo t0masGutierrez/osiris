@@ -160,7 +160,7 @@ subroutine read_nml_spec_udist( this, input_file )
         write(0,*) "   Error reading momentum distribution information"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
      SCR_ROOT("   - momentum distribution parameters missing, initializing particles at rest")
@@ -220,7 +220,7 @@ subroutine read_nml_spec_udist( this, input_file )
           write(0,*) "   nonuniform thermal profiles."
           write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
      endif
 
      this%uth_type = p_relmax
@@ -230,7 +230,7 @@ subroutine read_nml_spec_udist( this, input_file )
          write(0,*) "   relmax_T not specified or invalid."
          write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
      endif
      this%relmax_T = relmax_T
 
@@ -248,7 +248,7 @@ subroutine read_nml_spec_udist( this, input_file )
           write(0,*) "   nonuniform thermal profiles."
           write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
      endif
 
      if ( use_spatial_ufl ) then
@@ -258,7 +258,7 @@ subroutine read_nml_spec_udist( this, input_file )
           write(0,*) "   nonuniform fluid profiles."
           write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
      endif
 
      this%uth_type = p_relmax_boosted
@@ -268,7 +268,7 @@ subroutine read_nml_spec_udist( this, input_file )
          write(0,*) "   relmax_T not specified or invalid."
          write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
      endif
 
      if (relmax_T < 0.1) then
@@ -294,7 +294,7 @@ subroutine read_nml_spec_udist( this, input_file )
              write(0,*) "   When using 'relmax boosted' only one component of ufl can be set."
              write(0,*) "   aborting..."
            endif
-           stop
+           call abort_program( p_err_invalid )
          endif
 
          this%relmax_boost_dir = i
@@ -309,7 +309,7 @@ subroutine read_nml_spec_udist( this, input_file )
          write(0,*) "   When using 'relmax boosted' (exactly) one component of ufl must be set."
          write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
      endif
 
      ! clear ufl values - this will also set ufl_type to p_none
@@ -329,7 +329,7 @@ subroutine read_nml_spec_udist( this, input_file )
             write(0,*) "   Error compiling math_func_uth(",i,")"
             write(0,*) "   aborting..."
          endif
-         stop
+         call abort_program( p_err_invalid )
        endif
 
        this%math_func_use_thermal(i) = math_func_use_thermal(i)
@@ -339,7 +339,7 @@ subroutine read_nml_spec_udist( this, input_file )
              write(0,*) "   Error, the value of umin(",i,") is larger or equal to umax(",i,")"
              write(0,*) "   aborting..."
            endif
-           stop
+           call abort_program( p_err_invalid )
        endif
        this%umin(i) = umin(i)
        this%umax(i) = umax(i)-umin(i)
@@ -359,7 +359,7 @@ subroutine read_nml_spec_udist( this, input_file )
           write(0,*) "   'waterbag', 'relmax', 'relmax boosted', 'waterbag rel', and"
           write(0,*) "   'uth expr', aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
   end select
 
   if ( use_spatial_uth ) then
@@ -379,7 +379,7 @@ subroutine read_nml_spec_udist( this, input_file )
              write(0,*) "   Error compiling spatial_uth(",i,")"
              write(0,*) "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
     enddo
 
@@ -419,7 +419,7 @@ subroutine read_nml_spec_udist( this, input_file )
           write(0,*) "   n_accelerate > 0 cannot be used with use_spatial = .true."
           write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
     endif
 
     do i = 1, p_p_dim
@@ -438,7 +438,7 @@ subroutine read_nml_spec_udist( this, input_file )
              write(0,*) "   Error compiling spatial_ufl(",i,")"
              write(0,*) "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
     enddo
   endif

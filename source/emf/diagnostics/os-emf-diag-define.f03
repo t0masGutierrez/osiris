@@ -368,13 +368,13 @@ subroutine read_input_diag_emf( this, input_file, gamma )
     if (ierr /= 0) then
       print *, "Error reading diag_emf parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     if (ierr < 0) then
       print *, "Error reading diag_emf parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     else
       if (disp_out(input_file)) then
         SCR_ROOT(" - no diagnostics specified")
@@ -401,7 +401,7 @@ subroutine read_input_diag_emf( this, input_file, gamma )
   if ( ierr /= 0 ) then
      print *, "(*error*) Invalid report"
      print *, "(*error*) aborting..."
-     stop
+     call abort_program( p_err_invalid )
   endif
 
 end subroutine read_input_diag_emf

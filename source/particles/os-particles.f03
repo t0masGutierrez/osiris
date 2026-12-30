@@ -906,14 +906,14 @@ subroutine read_input_particles( this, input_file, periodic, if_move, grid, dt, 
             print *, "Error: particles parameters missing"
         endif
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     read (input_file%nml_text, nml = nl_particles, iostat = ierr)
     if (ierr /= 0) then
         print *, "Error reading particles parameters"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     ! process interpolation scheme
@@ -934,7 +934,7 @@ subroutine read_input_particles( this, input_file, periodic, if_move, grid, dt, 
         print *, '   invalid interpolation: "', trim( interpolation ), '"'
         print *, '   Valid values are "linear", "quadratic", "cubic" and "quartic".'
         print *, '   aborting...'
-        stop
+        call abort_program( p_err_invalid )
     end select
 
     this%grid_center = grid_center
@@ -967,7 +967,7 @@ subroutine read_input_particles( this, input_file, periodic, if_move, grid, dt, 
     if ( ierr /= 0 ) then
         print *, "(*error*) Invalid report"
         print *, "(*error*) aborting..."
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     ! Allocate sub-objects
@@ -1075,7 +1075,7 @@ subroutine read_input_particles( this, input_file, periodic, if_move, grid, dt, 
 
     if (( num_neutral > 0 ) .or. ( num_neutral_mov_ions > 0 )) then
         print *, "(*error*) Ionization is not supported in this version"
-        stop
+        call abort_program( p_err_invalid )
     endif
 
 #endif

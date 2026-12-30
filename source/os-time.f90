@@ -11,6 +11,7 @@ module m_time
 use m_restart
 use m_utilities
 use m_parameters
+use m_system, only: abort_program
 
 implicit none
 
@@ -107,7 +108,7 @@ subroutine read_nml_time( this, input_file )
 	  print *, "Error: time parameters missing"
 	endif
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
   
 
@@ -115,7 +116,7 @@ subroutine read_nml_time( this, input_file )
   if (ierr /= 0) then
 	print *, "Error reading time parameters"
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   this%tmin = tmin

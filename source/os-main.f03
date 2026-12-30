@@ -383,7 +383,7 @@ subroutine init_options( options )
       case default
         print *, '(*error*) Invalid command line parameter'
         call print_usage()
-        stop
+        stop 1
     end select
 
   enddo
@@ -393,7 +393,7 @@ subroutine init_options( options )
      print *, '(*error*) Invalid command line parameters'
      print *, '(*error*) Only one input file may be specified'
      call print_usage()
-     stop
+     stop 1
   endif
 
   ! Get optional input file name
@@ -502,7 +502,7 @@ subroutine read_sim_options( options, input_file )
         write(0,*) "Error reading global simulation parameters"
         write(0,*) "aborting..."
       endif
-       stop
+       call abort_program( p_err_invalid )
      endif
    else
      if (ierr < 0) then
@@ -510,7 +510,7 @@ subroutine read_sim_options( options, input_file )
         write(0,*) "Error reading global simulation parameters"
         write(0,*) "aborting..."
       endif
-       stop
+       call abort_program( p_err_invalid )
      else
        SCR_ROOT(" - global simulation parameters missing, using defaults")
      endif
@@ -526,7 +526,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "invalid random_algorithm, aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
    endif
 
    ! 'get_algorithm_from_string' is in os-simulation-factory 
@@ -543,7 +543,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "Invalid value for omega_p0, must be > 0, aborting..."
     endif
-      stop
+      call abort_program( p_err_invalid )
    else
       options%omega_p0 = omega_p0
 
@@ -558,7 +558,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "Invalid value for n0, must be > 0, aborting..."
     endif
-      stop
+      call abort_program( p_err_invalid )
    else if ( n0 > 0. ) then
 
       options%n0 = n0
@@ -573,7 +573,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "Invalid value for gamma, must be > 1, aborting..."
     endif
-      stop
+      call abort_program( p_err_invalid )
    else
       options%gamma = gamma
    endif
@@ -591,7 +591,7 @@ subroutine read_sim_options( options, input_file )
         write(0,*) "Error reading global simulation parameters"
         write(0,*) "Invalid value for wall_clock_limit, must be in the form h:m:s aborting..."
       endif
-        stop
+        call abort_program( p_err_invalid )
      endif
      options%wall_clock_check      = wall_clock_check
      options%wall_clock_checkpoint = wall_clock_checkpoint
@@ -605,7 +605,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error in profiling parameters, requires prof_end >= prof_start"
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   select case( trim( file_format ) )
@@ -618,7 +618,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "file_format must be one of 'zdf' or 'hdf5', aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   select case( trim( file_format ) )
@@ -631,7 +631,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "file_format must be one of 'zdf' or 'hdf5', aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   select case( trim( file_format ) )
@@ -645,14 +645,14 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "Invalid file_format, the code was not compiled with HDF5 support, aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
 #endif
   case default
     if ( mpi_node() == 0 ) then
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "file_format must be one of 'zdf' or 'hdf5', aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   select case( trim( parallel_io ) )
@@ -664,7 +664,7 @@ subroutine read_sim_options( options, input_file )
         write(0,*) "Error in global simulation parameters"
         write(0,*) "parallel_io type 'indep' not supported by 'hdf5' file format, aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
   endif
     options%parallel_io = DIAG_INDEPENDENT
   case( "mpiio-indep" )
@@ -676,7 +676,7 @@ subroutine read_sim_options( options, input_file )
       write(0,*) "Error reading global simulation parameters"
       write(0,*) "parallel_io must be one of 'mpi', 'indep', 'mpiio-indep' or 'mpiio-coll', aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
 end subroutine read_sim_options

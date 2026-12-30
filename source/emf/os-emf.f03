@@ -397,13 +397,13 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
     if (ierr /= 0) then
       print *, "Error reading emf parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     if (ierr < 0) then
       print *, "Error reading emf parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     else
       if (disp_out(input_file)) then
         SCR_ROOT(" - emf parameters missing, using default")
@@ -418,7 +418,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
   if (.not. associated(this%solver)) then
          print *, "Error reading emf parameters"
          print *, "aborting..."
-         stop
+         call abort_program( p_err_invalid )
       endif
 
   ! smooth type
@@ -436,7 +436,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
         print *, "Error reading emf parameters"
         print *, "'smooth_niter' must be defined and > 0 for 'local' smooth"
         print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
 
       else
 
@@ -451,7 +451,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
       print *, "Invalid value for the smooth parameter"
       print *, "Available smooth types are 'none', 'stand', 'nci' and 'local'"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
   end select
 
   ! Initial fields
@@ -472,7 +472,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
         print *, "Invalid value for the type_init_b parameter"
         print *, "Available initial B-field types are 'uniform', 'math func' and 'dipole'"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
     end select
 
     select case(trim(type_init_e(i)))
@@ -491,7 +491,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
         print *, "Invalid value for the type_init_e parameter"
         print *, "Available initial E-field types are 'uniform', 'math func' and 'dipole'"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
     end select
   end do
 
@@ -512,7 +512,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
       print *, "Invalid value for the ext_fld parameter"
       print *, "Available external field types are 'none', 'static' and 'dynamic'"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
   end select
 
   do i=1, p_f_dim
@@ -534,7 +534,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
         print *, "Invalid value for the type_ext_b parameter"
         print *, "Available external B-field types are 'none', 'uniform', 'math func' and 'dipole'"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
     end select
 
     select case(trim(type_ext_e(i)))
@@ -555,7 +555,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
         print *, "Invalid value for the type_ext_e parameter"
         print *, "Available external E-field types are 'none', 'uniform', 'math func' and 'dipole'"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
     end select
   end do
 
@@ -573,7 +573,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
               .or. (type(this%bnd_con,p_upper,i) == p_bc_vpml) ) then
           print *, "PML boundary conditions cannot be used with 'local' EMF smoothing."
           print *, "Aborting..."
-          stop
+          call abort_program( p_err_invalid )
         endif
       endif
     end do
@@ -696,7 +696,7 @@ subroutine init_emf( this, part_grid_center, part_interpolation, &
         print *, "Error setting up emf"
         print *, "smooth_type = 'none' or 'nci', but a smooth section was found"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
       endif
 
       ! add extra guard cells for smoothing
@@ -713,7 +713,7 @@ subroutine init_emf( this, part_grid_center, part_interpolation, &
         print *, "Error setting up emf"
         print *, "smooth_type /= none, but no smooth specified"
         print *, "aborting..."
-        stop
+        call abort_program( p_err_invalid )
       endif
 
       if ( this%smooth_type == p_emfsmooth_nci) then

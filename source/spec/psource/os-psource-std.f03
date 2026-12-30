@@ -243,7 +243,7 @@ subroutine read_input_std( this, input_file, coordinates )
         write(0,*) "   Error reading profile information"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
      SCR_ROOT("   - profile parameters missing, using uniform density")
@@ -285,7 +285,7 @@ subroutine read_input_std( this, input_file, coordinates )
               write(0,*) "(*error*) Channel psource is not available in 1D"
               write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         ! set channel variables
@@ -295,7 +295,7 @@ subroutine read_input_std( this, input_file, coordinates )
               write(0,*) "(*error*) Invalid channel direction"
               write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         this%channel_r0 = channel_r0
@@ -304,7 +304,7 @@ subroutine read_input_std( this, input_file, coordinates )
              write(0,*) "(*error*) Invalid channel_r0 value, must be > 0.0"
              write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         this%channel_depth  = channel_depth
@@ -313,7 +313,7 @@ subroutine read_input_std( this, input_file, coordinates )
               write(0,*) "(*error*) Invalid channel_depth value, must be >= 0.0"
               write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         this%channel_size   = channel_size
@@ -323,7 +323,7 @@ subroutine read_input_std( this, input_file, coordinates )
                          &must be > 0.0"
              write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         do j = 1, p_x_dim-1
@@ -333,7 +333,7 @@ subroutine read_input_std( this, input_file, coordinates )
               write(0,*) "(*error*) channel_center(",j,") was not specified"
               write(0,*) "(*error*) aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
           endif
         enddo
 
@@ -345,7 +345,7 @@ subroutine read_input_std( this, input_file, coordinates )
               write(0,*) "(*error*) channel_pos(",j,") was not specified"
               write(0,*) "(*error*) aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
           endif
         enddo
 
@@ -378,7 +378,7 @@ subroutine read_input_std( this, input_file, coordinates )
            write(0,*) '(*error*) Invalid profile_type(1), "', trim(profile_type(1)), '"'
            write(0,*) '(*error*) aborting...'
         endif
-        stop
+        call abort_program( p_err_invalid )
   end select
 
   ! allocate x, fx if using piecewise-linear
@@ -411,7 +411,7 @@ subroutine read_input_std( this, input_file, coordinates )
                           &'piecewise-linear' density psources"
                write(0,*) "(*error*) aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
           endif
           this%type(j) = p_pw_linear
 
@@ -421,7 +421,7 @@ subroutine read_input_std( this, input_file, coordinates )
                  write(0,*) "(*error*) Invalid x value. All values must be larger than predecessor."
                  write(0,*) "(*error*) aborting..."
               endif
-              stop
+              call abort_program( p_err_invalid )
             endif
           enddo
 
@@ -450,7 +450,7 @@ subroutine read_input_std( this, input_file, coordinates )
                         &if you are using a separable function psource."
              write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
       end select
     enddo
 
@@ -464,7 +464,7 @@ subroutine read_input_std( this, input_file, coordinates )
                          &specify any other options for the profile_type"
              write(0,*) "(*error*) aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
       endif
     enddo
 
@@ -487,7 +487,7 @@ subroutine read_input_std( this, input_file, coordinates )
             write(0,*) "(*error*) Invalid function supplied : '", &
                         trim(this%math_func_expr), "'"
          endif
-         stop
+         call abort_program( p_err_invalid )
       endif
 
     endif

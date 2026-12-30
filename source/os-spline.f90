@@ -274,7 +274,7 @@ subroutine restart_read_spline(this, restart_handle)
        
        case default
          write(*,*) "(OS-SPLINE) What kind of crazy system are you running?"
-         stop
+         call abort_program( p_err_invalid )
        end select
 
    end if

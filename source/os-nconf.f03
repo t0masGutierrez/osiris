@@ -244,7 +244,7 @@ subroutine read_input_node_conf( this, input_file, x_dim )
       endif
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_node_conf, iostat = ierr)
@@ -253,7 +253,7 @@ subroutine read_input_node_conf( this, input_file, x_dim )
       write(0,*) "Error reading node_conf parameters"
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%no_num = 1
@@ -286,7 +286,7 @@ subroutine read_input_node_conf( this, input_file, x_dim )
 #endif
       write(0,*) 'aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
 
@@ -296,7 +296,7 @@ subroutine read_input_node_conf( this, input_file, x_dim )
       write(0,*) 'Number of nodes (node_number) must be > 0 in all directions'
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
 
@@ -309,7 +309,7 @@ subroutine read_input_node_conf( this, input_file, x_dim )
       write(0,*) "Invalid number of threads per node (n_threads)."
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
 #ifndef _OPENMP
@@ -319,7 +319,7 @@ subroutine read_input_node_conf( this, input_file, x_dim )
       write(0,*) "Multiple threads per node are only supported when using OpenMP."
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 #endif
 

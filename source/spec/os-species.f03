@@ -952,7 +952,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
       endif
       write(0,*) "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
 
@@ -962,7 +962,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
       write(0,*) "   Error reading species parameters"
       write(0,*) "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   if (disp_out(input_file)) then
@@ -988,7 +988,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
                  num_par_x(i), ", tot_par_x(",i,") = ", tot_par_x(i)
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     ! num_par_x overrides tot_par_x
@@ -1037,7 +1037,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
          write(0,*) "   Error reading species parameters"
          write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
 #endif
 
     case('radcool')
@@ -1049,7 +1049,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
             write(0,*) "   When choosing push_type = 'radcool' you must also set omega_p0 in"
             write(0,*) "   the simulation section of the input file"
           endif
-          stop
+          call abort_program( p_err_invalid )
        endif
 
     case default
@@ -1060,7 +1060,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
          write(0,*) "   Error reading species parameters"
          write(0,*) "   aborting..."
        endif
-       stop
+       call abort_program( p_err_invalid )
   end select
 
   ! parameters for RR
@@ -1072,7 +1072,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
         write(0,*) "   When choosing pusher with radiation reaction you must"
         write(0,*) "   also set omega_p0 in the simulation section of the input file"
       endif
-      stop
+      call abort_program( p_err_invalid )
     else
       ! the leading coefficient is a characteristic time 2*e^2/(3*m_e*c^3)
       ! (e = elementary charge, m_e = electron static mass) in cgs unit.
@@ -1085,7 +1085,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
         write(0,*) "   Error: radiation reaction correction is only implemented for"
         write(0,*) "   'standard' and 'exact'/'analytic' push types"
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   endif
 
@@ -1113,7 +1113,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
         write(0,*) "   or push_type = 'exact-rr', you must also set q_real"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   endif
 
@@ -1128,7 +1128,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
        write(0,*) "   When using collisions the user must also set q_real"
        write(0,*) "   aborting..."
      endif
-     stop
+     call abort_program( p_err_invalid )
   endif
 
 #else
@@ -1139,7 +1139,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
        write(0,*) "   Collisions are not supported in this version"
        write(0,*) "   aborting..."
      endif
-     stop
+     call abort_program( p_err_invalid )
   endif
 
 #endif
@@ -1167,7 +1167,7 @@ subroutine read_input_species( this, input_file, def_name, periodic, if_move, gr
         write(0,*) "   Invalid 'init_type' value (", trim(init_type), ")"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     this % source => null()

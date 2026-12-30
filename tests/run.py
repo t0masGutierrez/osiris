@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ class OsirisTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.directory = Path(temp.name)
 
-    def run_case(self, exe, directory, arguments, expected_text):
+    def run_case(self, exe, directory, arguments, expected_text, expect_success=True):
         env = os.environ.copy()
         for key in ("OSIRIS_WDIR", "OSIRIS_TEST", "OSIRIS_RESTART"):
             env.pop(key, None)
@@ -26,7 +27,11 @@ class OsirisTests(unittest.TestCase):
             [str(exe), *arguments], cwd=str(directory), env=env, timeout=300,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
         )
-        self.assertEqual(result.returncode, 0, result.stdout)
+        if expect_success:
+            self.assertEqual(result.returncode, 0, result.stdout)
+        else:
+            # A signal or a crash is not a successful input check.
+            self.assertGreater(result.returncode, 0, result.stdout)
         self.assertIn(expected_text, result.stdout)
         return result.stdout
 
@@ -44,6 +49,43 @@ class OsirisTests(unittest.TestCase):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "input"],
                       "Input file reads ok!")
+
+    def test_negative_density(self):
+        deck = (DECKS / "base-1d").read_text()
+        (self.directory / "invalid").write_text("simulation\n{\n n0 = -1.0,\n}\n" + deck)
+        self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
+                      "Invalid value for n0", expect_success=False)
+
+    def test_missing_input(self):
+        self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "missing"],
+                      "Unable to read input file", expect_success=False)
+
+    def test_zero_time_step(self):
+        deck = (DECKS / "base-1d").read_text()
+        invalid, count = re.subn(r"(?m)^\s*dt\s*=[^,\n]+", "  dt = 0.0", deck)
+        self.assertEqual(count, 1)
+        (self.directory / "invalid").write_text(invalid)
+        self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
+                      "Error: dt = 0.0", expect_success=False)
+
+    def test_invalid_physics_inputs(self):
+        deck = (DECKS / "base-1d").read_text()
+        cases = [
+            ('ext_fld = "none"', 'type_init_e(1) = "bad"', "Invalid value for the type_init_e"),
+            ('interpolation = "linear"', 'interpolation = "bad"', "invalid interpolation"),
+            ("num_par_x(1:1) = 2", "num_par_x(1:1) = 0", "Number of particles per cell"),
+            ('type="5pass"', 'type="bad"', "Invalid smooth type"),
+        ]
+        for original, replacement, message in cases:
+            with self.subTest(setting=replacement):
+                self.assertIn(original, deck)
+                (self.directory / "invalid").write_text(deck.replace(original, replacement, 1))
+                self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
+                              message, expect_success=False)
+
+    def test_extra_arguments(self):
+        self.run_case(BIN / "osiris-1D.e", self.directory, ["first", "second"],
+                      "Only one input file may be specified", expect_success=False)
 
 
 if __name__ == "__main__":

@@ -132,7 +132,7 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
       print *, "Error: spe_bound parameters missing"
     endif
     print *, "aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_spe_bound, iostat = ierr)
@@ -140,7 +140,7 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
     print *, ""
     print *, "   Error reading spe_bound parameters"
     print *, "   aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! Read boundary condition types
@@ -165,7 +165,7 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
       print *, '   Error: unknown boundary condition type, "', trim(type(i,j)), '"', &
                ' valid values are "axial","absorbing"/"open", "specular"/"reflecting", and "thermal"'
       print *, '   aborting...'
-      stop
+      call abort_program( p_err_invalid )
     end select
   enddo
   enddo
@@ -193,7 +193,7 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
        print *, "   invalid thermal_type, valid values are 'thermal', 'random dir',"
        print *, "   'waterbag', and 'half max',"
        print *, "   aborting..."
-       stop
+       call abort_program( p_err_invalid )
     end select
     enddo
   enddo
@@ -213,14 +213,14 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
            print *, "   Error reading spe_bound parameters, dir = ", i, ", wall = ", j
            print *, "   Invalid or no boundary conditions specified."
            print *, "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
          elseif (this%type(j,i) == p_bc_thermal .and. uth_bnd(i,j,i) <= 0 ) then
            print *, ""
            print *, "   Error reading spe_bound parameters, dir = ", i, ", wall = ", j
            print *, "   When specifying thermal bath boundary conditions the pth_bnd "
            print *, "   parameter must be > 0.0 for the specified boundary"
            print *, "   aborting..."
-           stop
+           call abort_program( p_err_invalid )
          elseif (this%type(j,i) == p_bc_periodic) then
            if ( .not. if_photons ) then
             print *, ""
@@ -228,7 +228,7 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
             print *, "   Periodic boundaries cannot be specified unless global periodic"
             print *, "   boundaries were set in the node_conf section"
             print *, "   aborting..."
-            stop
+            call abort_program( p_err_invalid )
            else
             SCR_ROOT("   Warning, the code is running with a specific BC for photons ")
             SCR_ROOT("   It is only meant to be used with the qed_cyl simulation mode")
@@ -249,7 +249,7 @@ subroutine read_nml_spe_bound( this, input_file, periodic, if_move, coordinates,
        print *, "   Cylindrical axial boundaries can only be specified for"
        print *, "   the lower boundary of dimension ",p_r_dim
        print *, "   aborting..."
-       stop
+       call abort_program( p_err_invalid )
      endif
    enddo
   enddo

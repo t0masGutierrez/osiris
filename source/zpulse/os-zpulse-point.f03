@@ -121,7 +121,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
       endif
       print *, "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! read data from file
@@ -132,7 +132,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
       write(0,*)  "   Error reading zpulse_point parameters"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%a0      = a0
@@ -147,7 +147,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
       write(0,*)  "   chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%chirp_order    = chirp_order
   this%chirp_coefs    = chirp_coefs
@@ -159,7 +159,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
       write(0,*)  "   per_chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%chirp_order    = chirp_order
   this%chirp_coefs    = chirp_coefs
@@ -212,7 +212,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
         write(0,*)  '   lon_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case ("math")
@@ -227,7 +227,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
         write(0,*)  '   lon_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     call setup(this%lon_math_func, trim(tenv_math_func), (/'t'/), ierr)
@@ -241,7 +241,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
         write(0,*)  '   Supplied tenv_math_func failed to compile'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case default
@@ -252,7 +252,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
       write(0,*)  '   "sin2", "math" or "hermite"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   this % if_launch   = if_launch
@@ -267,7 +267,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
         write(0,*)  "   The point position (point_pos) must be set"
         write(0,*)  "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   enddo
 
@@ -281,7 +281,7 @@ subroutine read_input_zpulse_point( this, input_file, g_space, bnd_con, periodic
       write(0,*)  "   pol_vector must not be a null vector."
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! Normalize and store polarization vector

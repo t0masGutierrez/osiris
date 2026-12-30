@@ -394,7 +394,7 @@ subroutine read_input_ndfx( this, input_file, dx, dt )
                 write(0,*) "   Error reading NDFX (Pukhov) EMF solver parameters"
                 write(0,*) "   aborting..."
             endif
-            stop
+            call abort_program( p_err_invalid )
         endif
     endif
 
@@ -405,7 +405,7 @@ subroutine read_input_ndfx( this, input_file, dx, dt )
             write(0,*) "   This solver does not accept any input parameters."
             write(0,*) "   aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
 end subroutine read_input_ndfx

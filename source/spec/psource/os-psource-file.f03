@@ -81,7 +81,7 @@ subroutine read_input_file( this, input_file, coordinates )
         write(0,*) "   Error reading profile information"
         write(0,*) "   aborting..."
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     SCR_ROOT("   - profile parameters missing, using uniform density")

@@ -372,7 +372,7 @@ subroutine read_nml_coll( self, input_file, species_head, num_species, sim_optio
     if (ierr /= 0) then
       print *, "Error reading collisions parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
     
     if ( num_species == 0 ) then
@@ -390,7 +390,7 @@ subroutine read_nml_coll( self, input_file, species_head, num_species, sim_optio
   else if (ierr < 0) then
     print *, "Error reading collisions parameters"
     print *, "aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
   
   self%n_collide = n_collide

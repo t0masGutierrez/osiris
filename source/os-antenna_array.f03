@@ -158,7 +158,7 @@ subroutine read_input_antenna_array(this, input_file)
       print *, ""
       print *, "Error reading ant_array parameters "
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
   else 
     if (disp_out(input_file)) then

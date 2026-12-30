@@ -2807,6 +2807,8 @@ end subroutine allocate_objs_phasespace_diag
 subroutine init_phasespace_list( this, list, phasespaces, msg, time_average )
 !-----------------------------------------------------------------------------------------
 
+  use m_system, only: abort_program
+  use m_parameters, only: p_err_invalid
   use m_species_define, only : t_phasespace_diagnostics, t_phasespace_list
   use m_species_define, only : p_max_phasespace_dims
   use m_species_phasespace
@@ -2849,7 +2851,7 @@ subroutine init_phasespace_list( this, list, phasespaces, msg, time_average )
 
       case default
       end select
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     ! If doing time averages special attention is required
@@ -2863,7 +2865,7 @@ subroutine init_phasespace_list( this, list, phasespaces, msg, time_average )
           print *, "(*error*) with if_ps_p_auto(",xp_dim(j)," = .true. (",&
           trim(phasespaces(i)),")"
 
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         if (((x_or_p(j) == p_phase_g) .or. (x_or_p(j) == p_phase_gl)) .and. &
@@ -2872,7 +2874,7 @@ subroutine init_phasespace_list( this, list, phasespaces, msg, time_average )
           print *, "(*error*) Cannot do a time average phasespace with a gamma or log10(gamma) axis"
           print *, "(*error*) with if_ps_gamma_auto = .true. (",trim(phasespaces(i)),")"
 
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         if ((x_or_p(j) == p_phase_l) .and. (this%if_l_auto(xp_dim(j)))) then
@@ -2881,7 +2883,7 @@ subroutine init_phasespace_list( this, list, phasespaces, msg, time_average )
           print *, "(*error*) with if_l_auto(",xp_dim(j)," = .true. (",&
           trim(phasespaces(i)),")"
 
-          stop
+          call abort_program( p_err_invalid )
         endif
 
         if ((x_or_p(j) == p_phase_kel) .and. (this%if_ke_auto)) then
@@ -2889,7 +2891,7 @@ subroutine init_phasespace_list( this, list, phasespaces, msg, time_average )
           print *, "(*error*) Cannot do a time average phasespace with a log10(ke) axis"
           print *, "(*error*) with if_ps_ke_auto = .true. (",trim(phasespaces(i)),")"
 
-          stop
+          call abort_program( p_err_invalid )
         endif
 
       enddo

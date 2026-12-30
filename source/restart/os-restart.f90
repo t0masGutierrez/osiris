@@ -231,13 +231,13 @@ subroutine read_nml_restart( this, input_file, restart )
     if (ierr /= 0) then
       print *, "Error reading restart parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     if (ierr < 0) then
       write(*,*) "Error reading restart parameters"
       write(*,*) "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     else
       if (disp_out(input_file)) then
         SCR_ROOT(" - restart parameters missing, using default")

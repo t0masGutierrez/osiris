@@ -222,7 +222,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       endif
       print *, "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_zpulse_wall, iostat = ierr)
@@ -232,7 +232,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  "   Error reading zpulse_wall parameters"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%a0         = a0
@@ -247,7 +247,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  "   pol must be in the range [-1,0,+1]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%pol_type  = pol_type
   this%pol = real( pol * pi_180, p_double )
@@ -260,7 +260,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  "   chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%chirp_order    = chirp_order
   this%chirp_coefs    = chirp_coefs
@@ -272,7 +272,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  "   per_chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%per_chirp_order    = per_chirp_order
   this%per_chirp_coefs    = per_chirp_coefs
@@ -291,7 +291,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  '   propagation must be either "forward" or "backward"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   ! Launch direction
@@ -302,7 +302,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  "   direction must be in the range [1 .. x_dim]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%direction = direction
 
@@ -318,7 +318,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
             write(0,*)  "   tenv_tilt must be in the range [ -45 , 45 ] deg"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
         this%tenv_tilt(i) = tan( real( tenv_tilt(i) * pi_180, p_double ))
         if ( this%propagation == p_forward ) this%tenv_tilt(i) = -this%tenv_tilt(i)
@@ -376,7 +376,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
         write(0,*)  '   tenv_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case ("math")
@@ -391,7 +391,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
         write(0,*)  '   tenv_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     call setup(this%tenv_math_func, trim(tenv_math_func), (/'t'/), ierr)
@@ -402,7 +402,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
         write(0,*)  '   Supplied tenv_math_func failed to compile'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case default
@@ -413,7 +413,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
       write(0,*)  '   "sin2", "math" or "hermite"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
 
@@ -438,7 +438,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
         write(0,*)  '   development team if you need higher order modes.'
         write(0,*)  '   aborting...'
       endif
-        stop
+        call abort_program( p_err_invalid )
            endif
       enddo
     endif
@@ -458,7 +458,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
      write(0,*)  '   for gaussian pulses per_w0 or per_fwhm must be > 0'
      write(0,*)  '   aborting...'
    endif
-     stop
+     call abort_program( p_err_invalid )
     endif
 
     if ( per_focus(1) == -huge(1.0_p_double) ) then
@@ -468,7 +468,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
      write(0,*)  '   for gaussian pulses per_focus must be defined'
      write(0,*)  '   aborting...'
    endif
-     stop
+     call abort_program( p_err_invalid )
     endif
     this%per_focus      = per_focus(1)
 
@@ -507,7 +507,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
         print *, '   development team if you need higher order modes.'
         print *, '   aborting...'
       endif
-        stop
+        call abort_program( p_err_invalid )
            endif
       enddo
     endif
@@ -519,7 +519,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
         print *, '   Laguerre-Gaussian modes are available in 3D geometries only'
         print *, '   aborting...'
       endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     ! get main spot size and focal plane
@@ -537,7 +537,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
      print *, '   for Laguerre-Gaussian pulses per_w0 or per_fwhm must be > 0'
      print *, '   aborting...'
    endif
-     stop
+     call abort_program( p_err_invalid )
     endif
 
     if ( per_focus(1) == -huge(1.0_p_double) ) then
@@ -547,7 +547,7 @@ subroutine read_input_zpulse_wall( this, input_file, g_space, bnd_con, periodic,
      print *, '   for Laguerre-Gaussian pulses per_focus must be defined'
      print *, '   aborting...'
    endif
-     stop
+     call abort_program( p_err_invalid )
     endif
     this%per_focus      = per_focus(1)
 
@@ -567,7 +567,7 @@ if (mpi_node() == 0) then
       write(0,*)  '   "plane", "gaussian"/"hermite"'
       write(0,*)  '   aborting...'
     endif
-      stop
+      call abort_program( p_err_invalid )
   end select
 
   ! Set default per_center values (this needs to happen after reading the direction )
@@ -604,7 +604,7 @@ if (mpi_node() == 0) then
       write(0,*)  "   Boundary condition must be open ('vpml' or 'lindman') in the wall launching the pulse."
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   ! extra parameters

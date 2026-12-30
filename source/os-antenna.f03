@@ -215,14 +215,14 @@ subroutine read_input_antenna( this, input_file )
     write(*,*) ""
     write(*,*) "   Error: antenna parameters missing"
     write(*,*) "   aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read(input_file%nml_text, nml = nl_antenna, iostat = ierr)
   if (ierr /= 0) then
     write(*,*) "Error reading antenna parameters"
     write(*,*) "aborting ..."
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%a0=a0

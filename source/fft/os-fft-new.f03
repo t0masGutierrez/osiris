@@ -144,7 +144,7 @@ subroutine init_fft_manager( this, shape_in, rank )
 
     if( mod( shape_in(i), 2 ) .ne. 0 ) then 
       SCR_ROOT( "ERROR: attempted to initialize FFT buffers with odd n.")
-      stop 
+      call abort_program()
     endif 
 
     this%shape(i) = shape_in(i)
@@ -193,7 +193,7 @@ subroutine init_fft_manager( this, shape_in, rank )
 
     SCR_ROOT( "ERROR: requsested FFT rank that has not been implemented.")
     SCR_ROOT( "FFT rank requested: ", rank )
-    stop 
+    call abort_program()
 
   end select 
 
@@ -497,7 +497,7 @@ subroutine check_fftw_support_fft_manager( this )
   SCR_ROOT( "ERROR: attempted to call t_fft_manager manager subroutine, ")
   SCR_ROOT( "but the code was not compiled with FFTW.")
   
-  stop 
+  call abort_program()
 
 end subroutine check_fftw_support_fft_manager
 !-------------------------------------------------------------------------------

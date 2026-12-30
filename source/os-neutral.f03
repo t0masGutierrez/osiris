@@ -537,14 +537,14 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
         print *, "Error: neutral parameters missing"
       endif
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     read (input_file%nml_text, nml = nl_neutral, iostat = ierr)
     if (ierr /= 0) then
       print *, "Error reading neutral parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%if_mov_ions = .false.
@@ -562,14 +562,14 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
         print *, "Error: neutral moving ions parameters missing"
       endif
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     read (input_file%nml_text, nml = nl_neutral_mov_ions, iostat = ierr)
     if (ierr /= 0) then
       print *, "Error reading neutral moving ions parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%if_mov_ions = .true.
@@ -639,7 +639,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
       print *, "   You must specify the parameters for the custom gas: ion_param!"
       print *, "   aborting..."
 
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%multi_max = i-1
@@ -667,7 +667,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
     print *, "    - Custom"
     print *, "   aborting..."
 
-    stop
+    call abort_program( p_err_invalid )
 
   end select
 
@@ -679,7 +679,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
     print *, "   Please recompile the code with a larger p_ion_max parameter"
     print *, "   aborting..."
 
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   if (this%multi_min > this%multi_max) then
@@ -687,7 +687,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
     print *, "   The specified multi_min is larger than multi_max."
     print *, "   aborting..."
 
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%neut_idx = this%multi_max + 2
@@ -703,7 +703,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
       print *, "   Multi-level ionization activated, impact ionization must be off."
       print *, "   aborting..."
 
-      stop
+      call abort_program( p_err_invalid )
 
     endif
 
@@ -714,7 +714,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
       print *, "   Multi-level ionization activated, tunnel ionization must be on."
       print *, "   aborting..."
 
-      stop
+      call abort_program( p_err_invalid )
 
     endif
 
@@ -725,7 +725,7 @@ subroutine read_input_neutral( this, input_file, species, def_name, mov_ions, &
       print *, "   Multi-level ionization activated, moving ions must be off"
       print *, "   aborting..."
 
-      stop
+      call abort_program( p_err_invalid )
 
     endif
 

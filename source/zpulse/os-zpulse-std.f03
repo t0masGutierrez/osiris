@@ -293,7 +293,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       endif
       print *, "aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml = nl_zpulse, iostat = ierr)
@@ -303,7 +303,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  "   Error reading zpulse parameters"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
 
@@ -320,7 +320,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  "   btype must be either 'normal' or 'int'"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   this%a0         = a0
@@ -334,7 +334,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  "   pol must be in the range [-1,0,+1]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%pol_type  = pol_type
   if ( pol /= 0.0_p_double ) then
@@ -350,7 +350,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  "   chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%chirp_order    = chirp_order
   this%chirp_coefs    = chirp_coefs
@@ -362,7 +362,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  "   per_chirp_order must be in the range [0,",p_max_chirp_order,"]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
   this%per_chirp_order    = per_chirp_order
   this%per_chirp_coefs    = per_chirp_coefs
@@ -380,7 +380,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  '   propagation must be either "forward" or "backward"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   if ((direction < 1) .or. (direction > p_x_dim)) then
@@ -390,7 +390,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  "   direction must be in the range [1 .. x_dim]"
       write(0,*)  "   aborting..."
     endif
-    stop
+    call abort_program( p_err_invalid )
   endif
 
   this%direction = direction
@@ -406,7 +406,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
             write(0,*)  "   lon_tilt must be in the range [ -45 , 45 ] deg"
             write(0,*)  "   aborting..."
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
         this%lon_tilt(i) = tan( real( lon_tilt(i) * pi_180, p_double ))
         if ( this%propagation == p_forward ) this%lon_tilt(i) = -this%lon_tilt(i)
@@ -466,7 +466,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   lon_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if ( lon_x0 == -huge(1.0_p_double) ) then
@@ -477,7 +477,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   lon_x0 must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case ("math")
@@ -493,7 +493,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   lon_range must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if ( lon_x0 == -huge(1.0_p_double) ) then
@@ -504,7 +504,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   lon_x0 must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
 
@@ -519,7 +519,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   Supplied lon_math_func failed to compile'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case default
@@ -530,7 +530,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  '   "sin2", "math" or "hermite"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   if ( this%lon_type == p_polynomial .or. this%lon_type == p_sin2 ) then
@@ -542,7 +542,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   lon_start must also be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     else
       this%lon_start      = lon_start
     endif
@@ -570,7 +570,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
             write(0,*)  '   development team if you need higher order modes.'
             write(0,*)  '   aborting...'
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
       enddo
     endif
@@ -590,7 +590,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   for gaussian pulses per_w0 or per_fwhm must be > 0'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if ( per_focus(1) == -huge(1.0_p_double) ) then
@@ -600,7 +600,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   for gaussian pulses per_focus must be defined'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
     this%per_focus      = per_focus(1)
 
@@ -639,7 +639,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
             print *, '   development team if you need higher order modes.'
             print *, '   aborting...'
           endif
-          stop
+          call abort_program( p_err_invalid )
         endif
       enddo
     endif
@@ -659,7 +659,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         print *, '   for Laguerre-Gaussian pulses per_w0 or per_fwhm must be > 0'
         print *, '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     if ( per_focus(1) == -huge(1.0_p_double) ) then
@@ -669,7 +669,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         print *, '   for Laguerre-Gaussian pulses per_focus must be defined'
         print *, '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
     this%per_focus      = per_focus(1)
 
@@ -682,7 +682,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   asymmetric Gaussian beams cannot be used with chirped pulses.'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%per_type       = p_gaussian_asym
@@ -722,7 +722,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
           write(0,*)  '   Width of transition for asymmetric Gaussian beams must be > 0.'
           write(0,*)  '   aborting...'
         endif
-        stop
+        call abort_program( p_err_invalid )
       endif
     enddo
 
@@ -734,7 +734,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
         write(0,*)  '   Error in zpulse parameters'
         write(0,*)  '   Chirped Bessel beams are not allowed.'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
     this%per_type       = p_bessel
@@ -750,7 +750,7 @@ subroutine read_input_zpulse( this, input_file, g_space, bnd_con, periodic, grid
       write(0,*)  '   "plane", "gaussian"/"hermite", "bessel", or "asymmetric"'
       write(0,*)  '   aborting...'
     endif
-    stop
+    call abort_program( p_err_invalid )
   end select
 
   ! Set default per_center values (this needs to happen after reading the direction )
@@ -828,7 +828,7 @@ subroutine check_dimensionality_zpulse( this )
         write(0,*)  '   Error in zpulse parameters'
         write(0,*)  '   Bessel beams only exist in 3D geometries.'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case( p_laguerre_gaussian )
@@ -840,7 +840,7 @@ subroutine check_dimensionality_zpulse( this )
         write(0,*)  '   Laguerre-Gaussian modes are available in 3D geometries only'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
   case( p_gaussian_asym )
@@ -852,7 +852,7 @@ subroutine check_dimensionality_zpulse( this )
         write(0,*)  '   asymmetric Gaussian beams can only be used in 2D or 3D geometries.'
         write(0,*)  '   aborting...'
       endif
-      stop
+      call abort_program( p_err_invalid )
     endif
 
 

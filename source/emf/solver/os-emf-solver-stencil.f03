@@ -425,7 +425,7 @@ subroutine read_input_stencil( this, input_file, dx, dt )
             endif
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     read (input_file%nml_text, nml = nl_emf_solver, iostat = ierr)
@@ -434,7 +434,7 @@ subroutine read_input_stencil( this, input_file, dx, dt )
             write(0,*) "Error reading EMF Stencil solver parameters"
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     if ( k1 > 0.0_p_k_fld ) then
@@ -443,7 +443,7 @@ subroutine read_input_stencil( this, input_file, dx, dt )
             write(0,*) "k1 must be <= 0.0"
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     if (( k2 /= 0.0_p_k_fld ) .and. (( k2 /= 2 * k1 ))) then
@@ -452,7 +452,7 @@ subroutine read_input_stencil( this, input_file, dx, dt )
             write(0,*) "k2 must be 0.0 or 2 * k1"
             write(0,*) "aborting..."
         endif
-        stop
+        call abort_program( p_err_invalid )
     endif
 
     this%k1 = k1

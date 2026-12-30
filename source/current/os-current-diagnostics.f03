@@ -257,7 +257,7 @@ subroutine read_input_diag_current( this, input_file )
   if (ierr /= 0) then
     print *, "Error reading diag_current parameters"
     print *, "aborting..."
-    stop
+    call abort_program( p_err_invalid )
   endif
   else
     if (disp_out(input_file)) then
@@ -281,7 +281,7 @@ subroutine read_input_diag_current( this, input_file )
   if ( ierr /= 0 ) then
      print *, "(*error*) Invalid report"
    print *, "(*error*) aborting..."
-   stop
+   call abort_program( p_err_invalid )
   endif
 
 

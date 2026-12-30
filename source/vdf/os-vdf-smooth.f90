@@ -242,7 +242,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
     if (ierr /= 0) then
       print *, "Error reading smooth parameters"
       print *, "aborting..."
-      stop
+      call abort_program( p_err_invalid )
     endif
   else
     if (disp_out(input_file)) then
@@ -258,7 +258,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
       print *, "Error reading smooth parameters."
       print *, "laserkdx_dir must be between 1 and ", p_x_dim
       print *, 'aborting...'
-      stop
+      call abort_program( p_err_invalid )
     endif
     this%laserkdx_dir = laserkdx_dir
     do i = 1, p_x_dim
@@ -274,7 +274,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
       print *, "Invalid laserkdx_omega0, or laserkdx_omega0 not specified"
       print *, "laserkdx_omega0 must be >= 0."
       print *, 'aborting...'
-      stop
+      call abort_program( p_err_invalid )
     endif
     this%laserkdx_omega0 = laserkdx_omega0
   endif
@@ -293,7 +293,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
              print *, 'Error reading smooth parameters.'
              print *, 'order must be >= 1 and <= p_order_max when using custom smoothing.'
              print *, 'aborting...'
-             stop
+             call abort_program( p_err_invalid )
           endif
           this%order(i) = order(i)
 
@@ -303,7 +303,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
              print *, 'Error reading smooth parameters.'
              print *, 'order must be >= 1 and <= p_order_max when using custom smoothing.'
              print *, 'aborting...'
-             stop
+             call abort_program( p_err_invalid )
           endif
           this%order(i) = order(i)
        case( 'compensated' )
@@ -334,7 +334,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
              print *, 'Error reading smooth parameters.'
              print *, 'order must be >= 1 when using digital smoothing.'
              print *, 'aborting...'
-             stop
+             call abort_program( p_err_invalid )
           endif
           this%order(i) = order(i)
 
@@ -345,7 +345,7 @@ subroutine read_nml_smooth( this, input_file, nml_name )
           print *, 'Error reading smooth parameters.'
           print *, 'Invalid smooth type : "', trim( trim( type(i) ) ), '"'
           print *, 'aborting...'
-          stop
+          call abort_program( p_err_invalid )
     end select
 
     if ( this%order(i) > this%max_order ) this%max_order = this%order(i)

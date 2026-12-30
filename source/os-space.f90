@@ -225,14 +225,14 @@ subroutine read_nml_space( this, input_file, periodic, coordinates )
 	  print *, "Error: space parameters missing"
 	endif
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   read (input_file%nml_text, nml=nl_space, iostat = ierr)
   if (ierr /= 0) then
 	print *, "Error reading space parameters"
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   ! check dimensions
@@ -243,7 +243,7 @@ subroutine read_nml_space( this, input_file, periodic, coordinates )
 	   print *, " xmin = ", xmin
 	   print *, " xmax = ", xmax
 	   print *, "aborting..."
-	   stop
+	   call abort_program( p_err_invalid )
 	endif
   enddo
 
@@ -254,7 +254,7 @@ subroutine read_nml_space( this, input_file, periodic, coordinates )
 				  "moving along a periodic direction."
 	   print *, "( direction ", i, " )."
 	   print *, "aborting..."
-	   stop
+	   call abort_program( p_err_invalid )
 	endif
   enddo
   
@@ -266,7 +266,7 @@ subroutine read_nml_space( this, input_file, periodic, coordinates )
 				  "(radial coordinate minimum) must be set to 0.0."
 	   print *, " xmin(2) = ", xmin(2)
 	   print *, "aborting..."
-	   stop
+	   call abort_program( p_err_invalid )
 	endif
 	
 	! check moving window
@@ -274,7 +274,7 @@ subroutine read_nml_space( this, input_file, periodic, coordinates )
 	   print *, "Invalid space parameters, when using cylindrical geometry you cannot ", &
 				  "have window moving along radial coordinate (x2)"
 	   print *, "aborting..."
-	   stop
+	   call abort_program( p_err_invalid )
 	endif
   endif
   

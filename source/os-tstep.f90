@@ -8,6 +8,7 @@
 module m_time_step
 
 use m_parameters
+use m_system, only: abort_program
 use m_restart
 use m_utilities
 
@@ -110,7 +111,7 @@ subroutine read_nml_time_step( this, input_file )
 	  print *, "Error time_step parameters missing"
 	endif
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   
@@ -118,13 +119,13 @@ subroutine read_nml_time_step( this, input_file )
   if (ierr /= 0) then
 	print *, "Error reading time_step parameters"
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   if (dt == 0.0) then
 	print *, "Error: dt = 0.0"
 	print *, "aborting..."
-	stop
+	call abort_program( p_err_invalid )
   endif
 
   this%dt         =  dt
