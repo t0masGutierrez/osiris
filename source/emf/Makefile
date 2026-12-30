@@ -3,7 +3,7 @@
 # emf object source files
 src +=  os-emf-diag-define.f03 os-emf-define.f03 os-emf-gridcenter.f90
 
-os-emf-define.f03: os-emf-solver-define.f03 os-emf-bnd-define.f03
+$(builddir)/os-emf-define.o: emf/solver/os-emf-solver-define.f03 emf/boundary/os-emf-bnd-define.f03
 
 # boundary conditions
 include emf/boundary/Makefile
