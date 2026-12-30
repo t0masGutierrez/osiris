@@ -114,6 +114,7 @@ objs := $(patsubst %.cpp,$(builddir)/%.o,$(objs))
 
 # The order in src is the Fortran module dependency order.
 .NOTPARALLEL:
+.DELETE_ON_ERROR:
 .PHONY: gen-config-info
 gen-config-info: | $(builddir)
 
