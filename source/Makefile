@@ -128,7 +128,19 @@ $(osiris) : $(builddir) gen-config-info $(objs)
 	@ln -f -s $(OSIRIS_BIN) $(OSIRIS_BIN_LINK)
 	@echo "Done!"
 
-$(objs) : $(configfile) | $(builddir)
+# Fortran consumers can retain an incompatible module interface after a partial
+# build. Until each module has explicit dependencies, rebuild the whole set
+# when source, headers or build settings change. Keep the timestamp for an
+# unchanged build. Only scan source directories, never generated files.
+src_dirs = $(sort $(dir $(filter %Makefile,$(MAKEFILE_LIST))))
+inputs = $(foreach dir,$(src_dirs),$(wildcard $(addprefix $(dir),*.f03 *.f90 *.fpp *.h *.c *.cpp)))
+
+$(builddir)/.build-inputs: gen-config-info
+	@cksum $(inputs) $(MAKEFILE_LIST) Makefile.linesplit $(builddir)/__generated_config_info.f90 > $@.tmp
+	@printf '%s\n' "$(F03)" "$(F03_EXTENSION_FLAG)" "$(INCPATH)" "$(CPPF)" >> $@.tmp
+	@if cmp -s $@.tmp $@; then rm $@.tmp; else mv $@.tmp $@; fi
+
+$(objs) $(builddir)/ioperf.o: $(builddir)/.build-inputs | $(builddir)
 
 # create the build directory
 $(builddir):
