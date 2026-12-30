@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 import unittest
 
+from charge import check_charge
+
 
 BIN = Path.cwd() / "bin"
 DECKS = Path(__file__).resolve().parents[1] / "decks" / "test"
@@ -60,6 +62,9 @@ class OsirisTests(unittest.TestCase):
                 # Iteration, time, B1, B2, B3, E1, E2, E3.
                 expected = [step, step / 8, 4, 0, 0, 0, 16, 0]
                 self.assertEqual([float(x) for x in row.split()], expected)
+
+    def test_charge_conservation(self):
+        check_charge(self)
 
     def test_valid_input(self):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
