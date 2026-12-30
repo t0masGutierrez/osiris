@@ -1,0 +1,47 @@
+! One wavelength of a standing wave in a periodic vacuum.
+simulation
+{
+  file_format = "zdf",
+}
+node_conf
+{
+  node_number(1) = 1,
+  if_periodic(1) = .true.,
+}
+grid
+{
+  nx_p(1) = 32,
+}
+time_step
+{
+  dt = 0.125,
+  ndump = 1,
+}
+space
+{
+  xmin(1) = 0.0,
+  xmax(1) = 8.0,
+}
+time
+{
+  tmin = 0.0,
+  tmax = 8.0,
+}
+el_mag_fld
+{
+  type_init_e(2) = "math func",
+  init_e_mfunc(2) = "sin(0.7853981633974483*x1)",
+}
+emf_bound
+{
+}
+diag_emf
+{
+  ndump_fac_ene_int = 1,
+  ndump_fac = 16,
+  reports = "e2", "b3",
+}
+particles
+{
+  num_species = 0,
+}

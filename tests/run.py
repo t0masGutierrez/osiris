@@ -1,5 +1,6 @@
 """Run the OSIRIS examples and check input handling on one process."""
 
+import math
 import os
 from pathlib import Path
 import re
@@ -7,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-from charge import check_charge
+from charge import check_charge, read_grid
 
 
 BIN = Path.cwd() / "bin"
@@ -65,6 +66,47 @@ class OsirisTests(unittest.TestCase):
 
     def test_charge_conservation(self):
         check_charge(self)
+
+    def test_standing_wave(self):
+        (self.directory / "os-stdin").write_bytes((DECKS / "wave-1d").read_bytes())
+        self.run_case(BIN / "osiris-1D.e", self.directory, [],
+                      "Osiris run completed normally")
+        # For the Yee scheme, sin(omega*dt/2) = (dt/dx)*sin(k*dx/2).
+        # The magnetic field at integer times averages two half steps.
+        cells, dt, dx = 32, 0.125, 0.25
+        half_phase = math.asin(dt / dx * math.sin(math.pi / cells))
+        average = math.cos(half_phase)
+        # Initial energy is the integral of sin(k*x)**2 / 2 over one period.
+        energy = cells * dx / 4
+        history = self.directory / "HIST" / "fld_ene"
+        rows = history.read_text().splitlines()[2:]
+        self.assertEqual(len(rows), 65)
+        for step, row in enumerate(rows):
+            with self.subTest(step=step):
+                n, time, b1, b2, b3, e1, e2, e3 = map(float, row.split())
+                self.assertEqual((n, time), (step, step * dt))
+                self.assertEqual((b1, b2, e1, e3), (0, 0, 0, 0))
+                phase = 2 * step * half_phase
+                electric = math.cos(phase)
+                magnetic = -average * math.sin(phase)
+                self.assertAlmostEqual(e2, energy * electric**2, delta=1e-5)
+                self.assertAlmostEqual(b3, energy * magnetic**2, delta=1e-5)
+                self.assertAlmostEqual(e2 + b3 / average**2, energy, delta=1e-5)
+
+                # Also check the signs and spatial offsets in the saved fields.
+                if step % 16 == 0:
+                    for name in ("e2", "b3"):
+                        path = self.directory / "MS" / "FLD" / name / f"{name}-{step:06d}.zdf"
+                        values = read_grid(path)
+                        self.assertEqual(len(values), cells)
+                        for i, value in enumerate(values):
+                            kdx = 2 * math.pi / cells
+                            if name == "e2":
+                                expected = electric * math.sin((i + 0.5) * kdx)
+                            else:
+                                expected = magnetic * math.cos((i + 1) * kdx)
+                            self.assertAlmostEqual(value, expected, delta=5e-6,
+                                                   msg=f"{name}, cell {i}")
 
     def test_valid_input(self):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
