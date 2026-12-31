@@ -12,6 +12,7 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from charge import read_grid
+from smoothing import binomial
 
 
 def run(binary, deck, gpu, check):
@@ -56,7 +57,13 @@ def main():
         parser.error("--runs must be positive")
     binary = args.binary.resolve()
     base = (Path(__file__).resolve().parents[2] / "decks/test/charge-3d").read_text()
-    for orders in ((0, 0, 1), (1, 1, 1), (1, 2, 3)):
+    raw, _ = run(binary, base, False, True)
+    # Only the first step has the same initial particle trajectories.
+    # On later steps, filtered currents change the electric field.
+    first = raw[:3 * 12 * 14 * 16]
+    if not all(map(math.isfinite, first)) or not any(first):
+        raise ValueError("Invalid unfiltered current")
+    for orders in ((1, 0, 0), (0, 1, 0), (0, 0, 1), (2, 0, 1), (1, 1, 1), (1, 2, 3)):
         types = ", ".join('"binomial"' if n else '"none"' for n in orders)
         widths = ", ".join(map(str, orders))
         settings = f"smooth\n{{\n  type(1:3) = {types},\n  order(1:3) = {widths},\n}}\n"
@@ -66,7 +73,17 @@ def main():
         if not all(math.isfinite(x) for x in cpu + gpu):
             raise ValueError("Nonfinite current")
         error = max(abs(a - b) for a, b in zip(cpu, gpu))
-        print(f"Orders {orders}  {len(cpu)} currents  maximum absolute difference {error:.3g}")
+        expected = first
+        stride = 1
+        for size, passes in zip((12, 14, 16), orders):
+            for _ in range(passes):
+                expected = binomial(expected, stride, size)
+            stride *= size
+        reference_error = max(abs(a - b) for a, b in zip(expected, gpu))
+        print(f"Orders {orders}  {len(cpu)} currents  CPU difference {error:.3g}  "
+              f"first step reference difference {reference_error:.3g}")
+        if reference_error > 2e-6:
+            raise ValueError("Metal differs from the periodic binomial average")
         if error > 2e-6:
             raise ValueError("Current difference exceeds 0.000002")
 

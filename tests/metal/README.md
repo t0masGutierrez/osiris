@@ -14,3 +14,17 @@ The check requires actual GPU execution. It compares all three current
 components with the CPU and times both paths. Small grids can be slower
 on the GPU because each call transfers data. This option only changes
 3D smoothing in single precision.
+
+The check uses six filter settings. It compares each first step with
+independent periodic binomial averages of the unfiltered current.
+It compares all four steps with CPU results. The absolute tolerance
+is 0.000002.
+
+Use this command to time a larger grid with 96 cells per axis.
+
+```sh
+python3 tests/metal/check.py --deck tests/metal/large-3d --runs 5
+```
+
+The larger case disables field output for timing. The numerical checks
+still use the small grid. Compare total run time as well as smoothing time.
