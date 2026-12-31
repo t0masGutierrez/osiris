@@ -73,6 +73,27 @@ The tests use normalized units. The two 1D cases below have periodic boundaries.
   The test checks the total charge and the local continuity equation in all
   32 cells over eight steps. It uses the saved charge density and current
   directly. The absolute tolerance is 0.000002 for the single precision output.
+- `charge-3d` tests linear, quadratic, cubic and quartic current deposition.
+  The electron cloud moves along all three axes of a periodic 12 by 14 by 16 grid.
+  The test checks total charge and the continuity equation in every cell over four steps.
 
 For runtime array checks, repeat the configuration command with `-t debug`
 and run `make test`. Select `-t production` again for normal use.
+
+## Measure performance
+
+Build the programs first. From the build directory, run the benchmark on macOS or Linux.
+
+```sh
+make test
+python3 tests/benchmark.py --dim 3 --runs 3
+```
+
+The benchmark runs one process with one thread in a new temporary directory for each run.
+It reports elapsed time, simulation loop time and peak resident memory in MiB.
+The final table lists the five operations with the longest median times.
+Their times can overlap.
+
+Use `--binary PATH` to measure another executable and `--deck PATH` to use a
+self-contained input file. For a comparison, use the same input, precision and
+compiler options. Alternate the two programs on an idle machine.
