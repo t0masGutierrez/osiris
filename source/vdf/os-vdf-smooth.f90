@@ -973,9 +973,9 @@ subroutine filter_3d( pf, order, max_order, scoef )
            enddo
 
            do i3 = int_lb3, int_ub3
-             o( 1, nsm2 ) = pf%f3(1, i1, i2, i3 + nsm3 )
-             o( 2, nsm2 ) = pf%f3(2, i1, i2, i3 + nsm3 )
-             o( 3, nsm2 ) = pf%f3(3, i1, i2, i3 + nsm3 )
+             o( 1, nsm3 ) = pf%f3(1, i1, i2, i3 + nsm3 )
+             o( 2, nsm3 ) = pf%f3(2, i1, i2, i3 + nsm3 )
+             o( 3, nsm3 ) = pf%f3(3, i1, i2, i3 + nsm3 )
 
              f(1) = o( 1, -nsm3 ) * s(-nsm3)
              f(2) = o( 2, -nsm3 ) * s(-nsm3)
@@ -1081,14 +1081,14 @@ subroutine filter_3d( pf, order, max_order, scoef )
            enddo
 
            do i3 = int_lb3, int_ub3
-             o( :, nsm2 ) = pf%f3(:, i1, i2, i3 + nsm3 )
+             o( :, nsm3 ) = pf%f3(:, i1, i2, i3 + nsm3 )
 
              f(:) = o( :, -nsm3 ) * s(-nsm3)
              do k = -nsm3 + 1, nsm3
                f(:) = f(:) + o(:,k) * s(k)
              enddo
              do k = -nsm3, nsm3-1
-               o( :, k - 1 ) = o(:,k)
+               o( :, k ) = o(:,k+1)
              enddo
 
              pf%f3(:, i1, i2, i3 ) = f(:)
