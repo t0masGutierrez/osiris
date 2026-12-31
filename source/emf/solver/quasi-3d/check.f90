@@ -25,6 +25,7 @@ program check_modes
 
   print '(a)', 'mode    relative error (24)    relative error (48)    ratio'
   do m = 0, 2
+    call check_axis(m)
     call wave_error(m, 24, coarse)
     call wave_error(m, 48, fine)
     print '(i3,2es23.6,f10.4)', m, coarse, fine, coarse/fine
@@ -32,6 +33,48 @@ program check_modes
     if (coarse/fine < 3.7_dp .or. coarse/fine > 4.3_dp) error stop 'convergence'
   end do
 contains
+  ! Local solutions with no z dependence. One step cannot carry a
+  ! disturbance from the conducting wall to the first two radial points.
+  subroutine check_axis(mode)
+    integer, intent(in) :: mode
+    real(dp), parameter :: dr = 0.125_dp, dt = dr/8
+    complex(dp) :: e(3,0:0,0:4), b(3,0:0,0:4), exact_e(3), exact_b(3)
+    real(dp) :: r, half, slope, half_slope
+    integer :: j
+
+    e = 0
+    b = 0
+    do j = 0, 4
+      if (mode == 0) then
+        ! E_theta = B_theta = r gives dEz/dt = 2 and dBz/dt = -2.
+        e(3,0,j) = (j+0.5_dp)*dr
+        b(3,0,j) = j*dr
+      else
+        ! Ez = Bz = r**m times exp(i*m*theta) is harmonic in the
+        ! transverse plane. Only the transverse fields change with time.
+        e(1,0,j) = ((j+0.5_dp)*dr)**mode
+        b(1,0,j) = (j*dr)**mode
+      end if
+    end do
+
+    call advance_vacuum(e, b, mode, dr, dr, dt)
+    do j = 0, 1
+      r = j*dr
+      half = r + dr/2
+      if (mode == 0) then
+        exact_e = [2*dt, 0.0_dp, half]
+        exact_b = [-2*dt, 0.0_dp, r]
+      else
+        slope = merge(1.0_dp, 2*r, mode==1)
+        half_slope = merge(1.0_dp, 2*half, mode==1)
+        exact_e = [cmplx(half**mode,kind=dp), ii*dt*slope, cmplx(-dt*half_slope,kind=dp)]
+        exact_b = [cmplx(r**mode,kind=dp), -ii*dt*half_slope, cmplx(dt*slope,kind=dp)]
+      end if
+      if (any(abs(e(:,0,j)-exact_e) > 1.e-13_dp)) error stop 'electric field near axis'
+      if (any(abs(b(:,0,j)-exact_b) > 1.e-13_dp)) error stop 'magnetic field near axis'
+    end do
+  end subroutine
+
   subroutine wave_error(mode, nr, error)
     integer, intent(in) :: mode, nr
     real(dp), intent(out) :: error
