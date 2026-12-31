@@ -76,6 +76,10 @@ The tests use normalized units. The two 1D cases below have periodic boundaries.
 - `charge-3d` tests linear, quadratic, cubic and quartic current deposition.
   The electron cloud moves along all three axes of a periodic 12 by 14 by 16 grid.
   The test checks total charge and the continuity equation in every cell over four steps.
+- The 3D smoothing test compares all three current components after the first
+  step with independent binomial averages of the unfiltered current.
+  It checks each axis separately for Y and Z, then checks equal and unequal
+  filter widths on those axes.
 
 For runtime array checks, repeat the configuration command with `-t debug`
 and run `make test`. Select `-t production` again for normal use.
