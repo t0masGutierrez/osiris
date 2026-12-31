@@ -1,7 +1,9 @@
 """Run the OSIRIS examples and check input handling on one process."""
 
+import io
 import math
 import os
+from contextlib import redirect_stdout
 from pathlib import Path
 import re
 import subprocess
@@ -86,6 +88,17 @@ class OsirisTests(unittest.TestCase):
 
     def test_charge_conservation(self):
         check_charge(self)
+
+    def test_wave_refinement(self):
+        from refine import refine
+
+        # The discrete wave gives estimated and exact errors of
+        # 0.013279 and 0.013255 at 32 cells, then 0.003314 and 0.003326 at 64.
+        # Set each limit between the two errors so each check must reject once.
+        with redirect_stdout(io.StringIO()):
+            self.assertIsNone(refine(BIN / "osiris-1D.e", 0.013266, 32))
+            self.assertIsNone(refine(BIN / "osiris-1D.e", 0.00332, 64))
+            self.assertEqual(refine(BIN / "osiris-1D.e", 0.002, 256), 128)
 
     def test_smoothing_3d(self):
         check_smoothing_3d(self, BIN / "osiris-3D.e", DECKS / "charge-3d")
