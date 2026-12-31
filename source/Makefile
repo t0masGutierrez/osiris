@@ -108,6 +108,25 @@ objs := $(patsubst %.f03,$(builddir)/%.o,$(objs))
 objs := $(patsubst %.c,  $(builddir)/%.o,$(objs))
 objs := $(patsubst %.cpp,$(builddir)/%.o,$(objs))
 
+# Experimental 3D smoothing. The other dimensions keep their CPU implementations.
+ifeq ($(METAL),1)
+  ifneq ($(SYSTEM),macosx-m1.gnu)
+    $(error METAL=1 requires macosx-m1.gnu)
+  endif
+  ifneq ($(PRECISION),SINGLE)
+    $(error METAL=1 requires PRECISION=SINGLE)
+  endif
+  ifeq ($(OS_DIM),3)
+    FPPF += -DOSIRIS_METAL
+    LDF += -framework Foundation -framework Metal -lobjc
+    objs += $(builddir)/os-vdf-metal.o
+
+$(builddir)/os-vdf-metal.o: vdf/os-vdf-metal.m
+	@echo "[Metal] $(<F)"
+	@clang -fobjc-arc -O2 -Wall -Wextra -c $< -o $@
+  endif
+endif
+
 # ----------------------------------------------------------------------------------------
 # Targets and rules
 .DEFAULT_GOAL := $(osiris)
@@ -133,7 +152,7 @@ $(osiris) : $(builddir) gen-config-info $(objs)
 # when source, headers or build settings change. Keep the timestamp for an
 # unchanged build. Only scan source directories, never generated files.
 src_dirs = $(sort $(dir $(filter %Makefile,$(MAKEFILE_LIST))))
-inputs = $(foreach dir,$(src_dirs),$(wildcard $(addprefix $(dir),*.f03 *.f90 *.fpp *.h *.c *.cpp)))
+inputs = $(foreach dir,$(src_dirs),$(wildcard $(addprefix $(dir),*.f03 *.f90 *.fpp *.h *.c *.cpp *.m)))
 
 $(builddir)/.build-inputs: gen-config-info
 	@cksum $(inputs) $(MAKEFILE_LIST) Makefile.linesplit $(builddir)/__generated_config_info.f90 > $@.tmp
