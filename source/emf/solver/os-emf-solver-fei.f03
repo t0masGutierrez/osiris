@@ -1501,6 +1501,8 @@ subroutine cleanup_fei( this )
 
     class( t_emf_solver_fei ), intent(inout) :: this
 
+    ! The solver initializes the FFT only when it allocates a current buffer.
+    if ( associated(this%f_buffer2) .or. associated(this%f_buffer3) ) call fft_cleanup()
     if ( associated(this%f_buffer2) ) call freemem( this%f_buffer2 )
     if ( associated(this%f_buffer3) ) call freemem( this%f_buffer3 )
 
@@ -1510,8 +1512,6 @@ subroutine cleanup_fei( this )
     if ( allocated(this%taper_coef_e) ) then
         deallocate( this%taper_coef_e, this%taper_coef_b )
     endif
-
-    call fft_cleanup()
 
 end subroutine cleanup_fei
     
