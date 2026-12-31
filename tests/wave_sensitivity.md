@@ -16,5 +16,7 @@ time `step * dt`. Use a positive `dt` of at most 0.25, the cell width.
 The calculation applies only to this wave. It does not differentiate the
 OSIRIS program or particle motion.
 
-After a 1D build, run `python3 tests/run.py OsirisTests.test_wave_sensitivity`
-to compare both derivatives with centered differences from four OSIRIS runs.
+After a 1D build, run `python3 tests/run.py OsirisTests.test_wave_sensitivity`.
+The test uses four OSIRIS runs per case to calculate both derivatives by
+centered differences. It checks a positive amplitude (1.5 at dt = 0.125)
+and a negative amplitude (−0.75 at dt = 0.1875).
