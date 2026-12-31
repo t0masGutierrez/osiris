@@ -154,6 +154,22 @@ class OsirisTests(unittest.TestCase):
         self.assertGreater(errors[1], 0)
         self.assertAlmostEqual(errors[0] / errors[1], 4, delta=0.2)
 
+    def test_vacuum_pulse(self):
+        from pulse import DISTANCES, measure_pulse
+
+        # Compare the measured envelope position with x = ct at each sample.
+        # The Yee error is second order. The dual solver targets wave speed.
+        binary = BIN / "osiris-2D.e"
+        coarse, _ = measure_pulse(binary, "yee", 16)
+        fine, _ = measure_pulse(binary, "yee", 32)
+        dual, _ = measure_pulse(binary, "dual", 16)
+        for distance, a, b, c in zip(DISTANCES, coarse, fine, dual):
+            with self.subTest(distance=distance):
+                self.assertAlmostEqual(a / distance, 0.01254, delta=0.0001)
+                self.assertAlmostEqual(b / distance, 0.00312, delta=0.00005)
+                self.assertAlmostEqual(a / b, 4, delta=0.1)
+                self.assertLess(abs(c), 0.0001)
+
     def test_valid_input(self):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "input"],
