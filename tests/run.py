@@ -176,6 +176,14 @@ class OsirisTests(unittest.TestCase):
                         self.assertAlmostEqual(energy.d_amplitude, d_amp, delta=1e-4)
                         self.assertAlmostEqual(energy.d_dt, d_dt, delta=0.01)
 
+    def test_wave_sensitivity_limits(self):
+        for field in wave_energy(32, amplitude=0.0, dt=0.25):
+            self.assertEqual(field, (0.0, 0.0, 0.0))
+        for args in ((-1, 1, 0.125), (1, 1, 0), (1, 1, 0.251),
+                     (8, math.nan, 0.125), (8, 1e154, 0.125), (8, 1e200, 0.125)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                wave_energy(*args)
+
     def test_negative_density(self):
         deck = (DECKS / "base-1d").read_text()
         (self.directory / "invalid").write_text("simulation\n{\n n0 = -1.0,\n}\n" + deck)

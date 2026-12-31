@@ -31,8 +31,12 @@ def wave_energy(step, amplitude=1.0, dt=0.125):
 
     def energy(field, d_field):
         # The integral of the squared spatial mode divided by two is 8/4.
-        return Energy(2 * (amplitude * field)**2, 4 * amplitude * field**2,
-                      4 * amplitude**2 * field * d_field)
+        value = amplitude * field
+        result = Energy(2 * value * value, 4 * value * field,
+                        4 * value * d_field * amplitude)
+        if not all(map(math.isfinite, result)):
+            raise ValueError("energy or derivative exceeds the floating-point range")
+        return result
 
     electric = energy(cosine, -sine * d_phase)
     # The integer-time B3 average also changes with dt.
@@ -49,7 +53,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         result = wave_energy(**vars(args))
-    except ValueError as error:
+    except (ValueError, OverflowError) as error:
         parser.error(str(error))
     print("field energy d_energy/d_amplitude d_energy/d_dt")
     for name, row in zip(("E2", "B3"), result):
