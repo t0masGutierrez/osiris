@@ -2814,7 +2814,7 @@ subroutine DEP_CURRENT_3D( jay, dxi, xnew, ixold, xold, q, np, dt )
 
   real(p_k_fld), dimension(P0:P1)     :: S0x, S1x, S0y, S1y, S0z, S1z
   real(p_k_fld), dimension(P0:P1,P0:P1) :: wp1, wp2, wp3
-  real(p_k_fld), dimension(P0:P1)     :: wl1, wl2, wl3
+  real(p_k_fld), dimension(L0:L1)     :: wl1, wl2, wl3
 
   real(p_k_fld) :: x0,x1,y0,y1,z0,z1
   real(p_k_fld) :: qnx, qny, qnz
@@ -2866,9 +2866,9 @@ subroutine DEP_CURRENT_3D( jay, dxi, xnew, ixold, xold, q, np, dt )
      call SPLINE( z1, S1z )
 
      ! get longitudinal motion weights
-     call WL( qnx, x0, x1, wl1 ); wl1(P1) = 0
-     call WL( qny, y0, y1, wl2 ); wl2(P1) = 0
-     call WL( qnz, z0, z1, wl3 ); wl3(P1) = 0
+     call WL( qnx, x0, x1, wl1 )
+     call WL( qny, y0, y1, wl2 )
+     call WL( qnz, z0, z1, wl3 )
 
      ! get perpendicular motion weights
      do k2 = P0, P1
@@ -2879,27 +2879,25 @@ subroutine DEP_CURRENT_3D( jay, dxi, xnew, ixold, xold, q, np, dt )
        enddo
      enddo
 
-     ! accumulate j1, j2, j3
+     ! k1 follows each current component. Its longitudinal stencil has
+     ! one fewer point than the two transverse stencils (k2 and k3).
      do k3 = P0, P1
        do k2 = P0, P1
-         do k1 = P0, P1
+         do k1 = L0, L1
             j1 = jay%f3(1,ix+k1,jx+k2,kx+k3)
-            j2 = jay%f3(2,ix+k1,jx+k2,kx+k3)
-            j3 = jay%f3(3,ix+k1,jx+k2,kx+k3)
+            j2 = jay%f3(2,ix+k2,jx+k1,kx+k3)
+            j3 = jay%f3(3,ix+k2,jx+k3,kx+k1)
 
             j1 = j1 + wl1(k1) * wp1(k2,k3)
-            j2 = j2 + wl2(k2) * wp2(k1,k3)
-            j3 = j3 + wl3(k3) * wp3(k1,k2)
+            j2 = j2 + wl2(k1) * wp2(k2,k3)
+            j3 = j3 + wl3(k1) * wp3(k2,k3)
 
             jay%f3(1,ix+k1,jx+k2,kx+k3) = j1
-            jay%f3(2,ix+k1,jx+k2,kx+k3) = j2
-            jay%f3(3,ix+k1,jx+k2,kx+k3) = j3
-
+            jay%f3(2,ix+k2,jx+k1,kx+k3) = j2
+            jay%f3(3,ix+k2,jx+k3,kx+k1) = j3
          enddo
        enddo
      enddo
-
-
    enddo
 
 end subroutine DEP_CURRENT_3D
