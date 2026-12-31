@@ -49,6 +49,25 @@ class OsirisTests(unittest.TestCase):
                 self.run_case(BIN / f"osiris-{dim}D.e", directory, [],
                               "Osiris run completed normally")
 
+    def test_custom_solver_without_filtering(self):
+        # A custom solver with no current filter or correction needs no FFTW.
+        for dim in (2, 3):
+            with self.subTest(dim=dim):
+                directory = self.directory / str(dim)
+                directory.mkdir()
+                deck = (DECKS / f"base-{dim}d").read_text()
+                grid = deck.split("el_mag_fld", 1)[0]
+                grid = re.sub(r"tmax\s*=[^,\n]+", "tmax = 0.1", grid)
+                (directory / "os-stdin").write_text(
+                    grid + 'el_mag_fld { solver = "custom", }\n'
+                    'emf_bound {}\n'
+                    'emf_solver { type = "standard", }\n'
+                    'particles { num_species = 0, }\n'
+                )
+                output = self.run_case(BIN / f"osiris-{dim}D.e", directory, [],
+                                       "Osiris run completed normally")
+                self.assertIn("Customized (Fei) solver", output)
+
     def test_uniform_field_energy(self):
         # In a periodic vacuum each uniform field keeps its initial energy.
         # The length is 8 and the energy is length * field**2 / 2.
