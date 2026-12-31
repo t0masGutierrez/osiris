@@ -21,3 +21,8 @@ The script then checks two new cases, A = 2 with 128 cells and A = 0.75 with 256
 It fails if either prediction differs from the measured error by more than 5%.
 The fit describes this wave and time step ratio. It cannot separate errors from the
 time step and the cell width.
+
+Run `python3 tests/run.py OsirisTests.test_wave_error_scaling` to check two
+other grids at A = 1.25. The prediction is within 5% for 96 cells. It differs
+by more than 5% for seven cells. The test uses the step number times dt
+for the exact solution because the history records time to eight significant digits.

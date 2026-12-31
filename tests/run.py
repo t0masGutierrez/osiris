@@ -150,6 +150,24 @@ class OsirisTests(unittest.TestCase):
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "missing"],
                       "Unable to read input file", expect_success=False)
 
+    def test_wave_error_scaling(self):
+        import discovery
+
+        binary = BIN / "osiris-1D.e"
+        samples = [(a, 8 / cells, discovery.measure(binary, a, cells))
+                   for a in (0.5, 1.0) for cells in (16, 32, 64)]
+        _, coefficient, p, q = discovery.fit(samples)
+        self.assertEqual((p, q), (2, 2))
+
+        # At 96 cells the history rounds dt = 1/24. A very coarse grid
+        # also tests where the 5% prediction bound stops holding.
+        amplitude = 1.25
+        for cells, within_bound in ((96, True), (7, False)):
+            with self.subTest(cells=cells):
+                error = discovery.measure(binary, amplitude, cells)
+                predicted = coefficient * amplitude**p * (8 / cells)**q
+                self.assertEqual(abs(predicted / error - 1) <= 0.05, within_bound)
+
     def test_zero_time_step(self):
         deck = (DECKS / "base-1d").read_text()
         invalid, count = re.subn(r"(?m)^\s*dt\s*=[^,\n]+", "  dt = 0.0", deck)

@@ -41,9 +41,12 @@ def measure(binary, amplitude, cells):
     errors = []
     for step, row in enumerate(rows):
         n, time, _, _, _, _, energy, _ = map(float, row.split())
-        if (n, time) != (step, step * dt) or not math.isfinite(energy):
+        # fld_ene writes time with eight significant digits (G15.8).
+        expected_time = step * dt
+        if (n != step or not math.isclose(time, expected_time, rel_tol=5e-8)
+                or not math.isfinite(energy)):
             raise ValueError(f"Invalid wave history at step {step}")
-        exact = 2 * (amplitude * math.cos(math.pi * time / 4)) ** 2
+        exact = 2 * (amplitude * math.cos(math.pi * expected_time / 4)) ** 2
         errors.append(abs(energy - exact))
     if max(errors) == 0:
         raise ValueError("The power law requires a positive error")
