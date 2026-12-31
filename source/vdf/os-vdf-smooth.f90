@@ -73,6 +73,18 @@ module m_vdf_smooth
     module procedure setup_smooth
   end interface
 
+#ifdef OSIRIS_METAL
+  interface
+    integer(c_int) function metal_filter_3d(values, dims, widths, radius, weights) bind(c)
+      use, intrinsic :: iso_c_binding, only: c_float, c_int
+      real(c_float), intent(inout) :: values(*)
+      integer(c_int), intent(in) :: dims(4), widths(3)
+      integer(c_int), value :: radius
+      real(c_float), intent(in) :: weights(*)
+    end function
+  end interface
+#endif
+
   interface smooth
     module procedure smooth_vdf
    end interface
@@ -528,7 +540,12 @@ subroutine smooth_vdf( pf, this )
        ! call smooth_2d( pf, this%order, this%scoef )
        call filter_2d( pf, this%order, this%max_order, this%scoef )
      case (3)
-       ! call smooth_3d( pf, this%order, this%scoef )
+#ifdef OSIRIS_METAL
+       ! The GPU copies results back only after every pass succeeds.
+       if ( is_contiguous(pf%f3) ) then
+         if ( metal_filter_3d(pf%f3, shape(pf%f3), this%order, this%max_order, this%scoef) == 1 ) return
+       endif
+#endif
        call filter_3d( pf, this%order, this%max_order, this%scoef )
 
      case default
