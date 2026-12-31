@@ -10,6 +10,7 @@ import unittest
 
 from charge import check_charge, check_charge_3d, read_grid
 from smoothing import check_smoothing_3d
+from wave_sensitivity import wave_energy
 
 
 BIN = Path.cwd() / "bin"
@@ -139,6 +140,39 @@ class OsirisTests(unittest.TestCase):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "input"],
                       "Input file reads ok!")
+
+    def test_wave_sensitivity(self):
+        deck = (DECKS / "wave-1d").read_text()
+        amplitude, dt = 1.5, 0.125
+
+        def history(a, h):
+            directory = self.directory / f"{a}-{h}"
+            directory.mkdir()
+            case = deck.replace('= "sin(', f'= "{a}*sin(')
+            case = case.replace("dt = 0.125", f"dt = {h}")
+            (directory / "os-stdin").write_text(case)
+            self.run_case(BIN / "osiris-1D.e", directory, [], "Osiris run completed normally")
+            rows = (directory / "HIST" / "fld_ene").read_text().splitlines()[2:]
+            values = []
+            for n, row in enumerate(rows):
+                columns = row.split()
+                energies = float(columns[6]), float(columns[4])
+                for actual, expected in zip(energies, wave_energy(n, a, h)):
+                    self.assertAlmostEqual(actual, expected.value, delta=3e-5)
+                values.append(energies)
+            return values
+
+        # Use the same iteration on both sides even when the end times differ.
+        da, dh = 0.125, 1 / 2048
+        a_plus, a_minus = history(amplitude + da, dt), history(amplitude - da, dt)
+        h_plus, h_minus = history(amplitude, dt + dh), history(amplitude, dt - dh)
+        for n in (0, 8, 16, 24):
+            for i, energy in enumerate(wave_energy(n, amplitude, dt)):
+                with self.subTest(step=n, field=("E2", "B3")[i]):
+                    d_amp = (a_plus[n][i] - a_minus[n][i]) / (2 * da)
+                    d_dt = (h_plus[n][i] - h_minus[n][i]) / (2 * dh)
+                    self.assertAlmostEqual(energy.d_amplitude, d_amp, delta=1e-4)
+                    self.assertAlmostEqual(energy.d_dt, d_dt, delta=0.01)
 
     def test_negative_density(self):
         deck = (DECKS / "base-1d").read_text()
