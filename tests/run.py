@@ -1,7 +1,9 @@
 """Run the OSIRIS examples and check input handling on one process."""
 
+import io
 import math
 import os
+from contextlib import redirect_stdout
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +11,7 @@ import tempfile
 import unittest
 
 from charge import check_charge, check_charge_3d, read_grid
+from refine import refine
 from smoothing import check_smoothing_3d
 
 
@@ -114,6 +117,15 @@ class OsirisTests(unittest.TestCase):
                                 expected = magnetic * math.cos((i + 1) * kdx)
                             self.assertAlmostEqual(value, expected, delta=5e-6,
                                                    msg=f"{name}, cell {i}")
+
+    def test_wave_refinement(self):
+        # The discrete wave gives estimated and exact errors of
+        # 0.013279 and 0.013255 at 32 cells, then 0.003314 and 0.003326 at 64.
+        # Set each limit between the two errors so each check must reject once.
+        with redirect_stdout(io.StringIO()):
+            self.assertIsNone(refine(BIN / "osiris-1D.e", 0.013266, 32))
+            self.assertIsNone(refine(BIN / "osiris-1D.e", 0.00332, 64))
+            self.assertEqual(refine(BIN / "osiris-1D.e", 0.002, 256), 128)
 
     def test_wave_convergence(self):
         # In vacuum the exact electric energy is 2*cos(pi*t/4)**2.
