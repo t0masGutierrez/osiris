@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 from charge import check_charge, check_charge_3d, read_grid
+from optimize import measure, search
 from smoothing import check_smoothing_3d
 
 
@@ -146,6 +147,28 @@ class OsirisTests(unittest.TestCase):
                                 expected = magnetic * math.cos((i + 1) * kdx)
                             self.assertAlmostEqual(value, expected, delta=5e-6,
                                                    msg=f"{name}, cell {i}")
+
+    def test_wave_design(self):
+        def trial(amplitude):
+            return measure(BIN / "osiris-1D.e", amplitude)
+
+        # Use the discrete wave frequency to predict the energy independently.
+        phase = 16 * math.asin(0.5 * math.sin(math.pi / 32))
+        unit = 2 * math.cos(phase)**2
+        for expected in (0.0, 1.25, 2.0):
+            # Stay just inside the upper bound to allow for rounding.
+            target = unit * expected**2 - (0.00005 if expected == 2 else 0)
+            with self.subTest(target=target):
+                amplitude, energy = search(target, trial)
+                self.assertEqual(amplitude, expected)
+                self.assertAlmostEqual(energy, unit * amplitude**2, delta=1e-5)
+                self.assertAlmostEqual(energy, target, delta=0.0001)
+
+        amplitude, energy = search(1.5, trial)
+        self.assertAlmostEqual(energy, 1.5, delta=0.0001)
+        self.assertAlmostEqual(unit * amplitude**2, 1.5, delta=0.0001)
+        with self.assertRaises(ValueError):
+            search(5.0, trial)
 
     def test_wave_convergence(self):
         # In vacuum the exact electric energy is 2*cos(pi*t/4)**2.

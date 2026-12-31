@@ -101,3 +101,22 @@ Their times can overlap.
 Use `--binary PATH` to measure another executable and `--deck PATH` to use a
 self-contained input file. For a comparison, use the same input, precision and
 compiler options. Alternate the two programs on an idle machine.
+
+## Select a wave amplitude
+
+Build the 1D program. Run this command from the build directory.
+
+```sh
+python3 tests/optimize.py --target 1.5
+```
+
+Use `--exe PATH` to select another 1D program. Each trial runs the
+`wave-1d` example in a new temporary directory. The script changes the
+initial electric field to `A*sin(pi*x1/4)`. It reads the E2 energy at
+time 1 from `HIST/fld_ene` and prints the absolute error in normalized units.
+
+In this vacuum example, energy increases with amplitude squared for
+nonnegative amplitudes. The script halves the search interval from 0 to 2
+until the absolute error is at most 0.0001. It stops with an error if the
+target is outside the range or if 20 runs fail to give a match.
+For a target of 1.5, expect an amplitude near 1.22357 on this grid.
