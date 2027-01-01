@@ -127,6 +127,30 @@ Use `--binary PATH` to measure another executable and `--deck PATH` to use a
 self-contained input file. For a comparison, use the same input, precision and
 compiler options. Alternate the two programs on an idle machine.
 
+### Compare particle calculations
+
+Build two 3D programs with the same compiler, flags and precision. Use the
+standard Fortran solver and native restart files with four-byte record lengths.
+Run the following command once per precision. Replace the two paths with
+the reference program and the changed program.
+
+```sh
+python3 tests/particle_performance.py /path/to/reference /path/to/candidate
+```
+
+The command first runs `charge-3d` with all four interpolation orders.
+It checks total charge and local charge continuity. For each order, it
+requires equal values in 50 grids and identical bytes for positions, cell
+indices, momenta and charges at step 4. The two cases use 7,680 and 129 untagged
+electrons in their original order. The smaller case checks a partial group. It does not support spin, particle tags
+or custom checkpoint layouts. Use `--check-only` to stop here.
+
+The timing run uses `base-3d` with linear interpolation, one process and one
+thread. Each program runs once before measurement. The next five pairs
+alternate the run order. Use `--pairs N` to change the number of pairs.
+A ratio above 1 means the changed program was faster. Check the range
+as well as the median. Compare times on an idle machine.
+
 ## Select a wave amplitude
 
 Build the 1D program. Run this command from the build directory.
