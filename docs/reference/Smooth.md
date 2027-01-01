@@ -37,7 +37,8 @@ Valid values are:
   1,2,1 stencil **(order-1)** times, followed by an appropriate
   compensator that eliminates $k^2$ dependency of the transfer
   function near *k* = 0. Using this filtering with **order = 2** is the
-  same as a 4th-order tri-diagonal filter \[1,3\].
+  same as a 4th-order tri-diagonal filter \[1,3\]. The maximum order is 15.
+  The code increases orders below 2 to 2.
 - *"5pass"* - Do a compensated 5-pass binomial smoothing i.e. apply a
   1,2,1 stencil 4 times, followed by a -5,14,-5 stencil.
 - *"tri6"* - Do a 6th order tridiagonal filter \[3\].
@@ -48,7 +49,8 @@ Valid values are:
   where the value 6 is corrected according to the **laserkdx_omega0**
   parameter and the cell size in the smooth direction. Filtering is applied
   ONLY in the direction specified by 'laserkdx_dir' and is disabled in
-  the other directions.
+  the other directions. Set `type(1) = "laserkdx"` even when the
+  selected axis is 2 or 3. Do not combine this filter with other types.
 - *"digital"* - Tunable low pass filter \[4\]. This filter uses the
   'best' approximation to an ideal low pass filter. Filter behavior is
   controlled by the 'order', 'digital_fc' and 'digital_A' parameters.
