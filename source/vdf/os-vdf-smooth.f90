@@ -265,6 +265,12 @@ subroutine read_nml_smooth( this, input_file, nml_name )
 
   ! Check for laserkdx filter first, since it overrides the settings in every direction
   if ( trim( type(1) ) == 'laserkdx' ) then
+    if ( any( type /= 'none' .and. type /= 'laserkdx' ) ) then
+      print *, "Cannot combine laserkdx with other smoothing types."
+      call abort_program( p_err_invalid )
+    endif
+    ! Keep the per-axis pass from resetting the selected direction to none.
+    type = 'laserkdx'
     this%type = p_laserkdx
 
     if ( (laserkdx_dir < 1) .or. (laserkdx_dir > p_x_dim) ) then
@@ -289,11 +295,14 @@ subroutine read_nml_smooth( this, input_file, nml_name )
     if (laserkdx_omega0 <= 0.0) then
       print *, "Error reading smooth parameters."
       print *, "Invalid laserkdx_omega0, or laserkdx_omega0 not specified"
-      print *, "laserkdx_omega0 must be >= 0."
+      print *, "laserkdx_omega0 must be > 0."
       print *, 'aborting...'
       call abort_program( p_err_invalid )
     endif
     this%laserkdx_omega0 = laserkdx_omega0
+  else if ( any( type == 'laserkdx' ) ) then
+    print *, "Set type(1) to laserkdx and select the axis with laserkdx_dir."
+    call abort_program( p_err_invalid )
   endif
 
   ! first pass, check filtering type and get maximum filter order
@@ -325,6 +334,10 @@ subroutine read_nml_smooth( this, input_file, nml_name )
           this%order(i) = order(i)
        case( 'compensated' )
           this%type(i)  = p_compensated
+          if ( order(i) > p_order_max ) then
+            print *, "Compensated smoothing order must be <= ", p_order_max
+            call abort_program( p_err_invalid )
+          endif
           if ( order(i) < 2 ) then
             this%order(i) = 2
           else

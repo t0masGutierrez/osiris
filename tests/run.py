@@ -400,6 +400,51 @@ class OsirisTests(unittest.TestCase):
                 self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
                               message, expect_success=False)
 
+    def test_laserkdx_axes(self):
+        from smoothing import binomial
+
+        source = (DECKS / "charge-3d").read_text().replace("tmax = 0.5", "tmax = 0.125")
+        shape = (12, 14, 16)
+
+        def current(axis):
+            folder = self.directory / str(axis)
+            folder.mkdir()
+            smooth = (f'smooth {{ type = "laserkdx", laserkdx_dir = {axis}, '
+                      'laserkdx_omega0 = 4.0, }\n') if axis else ""
+            (folder / "os-stdin").write_text(source.replace("diag_current", smooth + "diag_current"))
+            self.run_case(BIN / "osiris-3D.e", folder, [], "Osiris run completed normally")
+            return read_grid(folder / "MS/FLD/j1/j1-000001.zdf", shape)
+
+        raw = current(0)
+        # With dx = 0.25 and gamma = 1, the compensation angle is 1 radian.
+        scale = 4 / (2 + 2 * math.cos(1))
+        for axis, stride in enumerate((1, 12, 12 * 14), start=1):
+            with self.subTest(axis=axis):
+                first = binomial(raw, stride, shape[axis - 1])
+                second = binomial(first, stride, shape[axis - 1])
+                for value, a, b in zip(current(axis), first, second):
+                    self.assertAlmostEqual(value, a + scale * (a - b), delta=2e-6)
+
+    def test_invalid_laserkdx(self):
+        source = (DECKS / "charge-3d").read_text()
+        for setting, message in (
+            ('type(2) = "laserkdx"', "Set type(1) to laserkdx"),
+            ('type(1:2) = "laserkdx", "binomial"', "Cannot combine laserkdx"),
+            ('type = "laserkdx", laserkdx_dir = 4', "laserkdx_dir must be between"),
+        ):
+            with self.subTest(setting=setting):
+                smooth = f"smooth {{ {setting}, laserkdx_omega0 = 4.0, }}\n"
+                (self.directory / "invalid").write_text(source.replace("diag_current", smooth + "diag_current"))
+                self.run_case(BIN / "osiris-3D.e", self.directory, ["-t", "invalid"],
+                              message, expect_success=False)
+
+    def test_compensated_order_limit(self):
+        source = (DECKS / "charge-3d").read_text()
+        smooth = 'smooth { type(3) = "compensated", order(3) = 16, }\n'
+        (self.directory / "invalid").write_text(source.replace("diag_current", smooth + "diag_current"))
+        self.run_case(BIN / "osiris-3D.e", self.directory, ["-t", "invalid"],
+                      "Compensated smoothing order must be", expect_success=False)
+
     def test_extra_arguments(self):
         self.run_case(BIN / "osiris-1D.e", self.directory, ["first", "second"],
                       "Only one input file may be specified", expect_success=False)
