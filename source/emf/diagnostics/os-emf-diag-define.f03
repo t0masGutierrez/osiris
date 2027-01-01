@@ -131,7 +131,7 @@ end subroutine restart_read_diag_emf
 !-----------------------------------------------------------------------------------------
 ! Initialize individual diagnostics
 !-----------------------------------------------------------------------------------------
-subroutine init_diag_emf( this, no_ext_fld, part_fld_alloc, interpolation )
+subroutine init_diag_emf( this, no_ext_fld, part_fld_alloc, interpolation, cylindrical )
 
   use m_logprof
 
@@ -139,12 +139,12 @@ subroutine init_diag_emf( this, no_ext_fld, part_fld_alloc, interpolation )
 
   class( t_diag_emf ), intent(inout) :: this
   logical, intent(in) :: no_ext_fld
-  logical, intent(in) :: part_fld_alloc
+  logical, intent(in) :: part_fld_alloc, cylindrical
   integer, intent(in) :: interpolation
 
   type(t_vdf_report), pointer :: report
   integer, parameter :: izero = ichar('0')
-  real(p_double) :: interp_offset
+  real(p_double), dimension(3) :: interp_offset
 
   select case( interpolation )
   case( p_linear, p_cubic )
@@ -156,6 +156,7 @@ subroutine init_diag_emf( this, no_ext_fld, part_fld_alloc, interpolation )
     ERROR('Interpolation value not supported')
     call abort_program(p_err_invalid)
   end select
+  if (cylindrical) interp_offset(2) = 0.0_p_double
 
   ! Normal reports
   report => this%reports

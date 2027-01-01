@@ -253,6 +253,8 @@ subroutine set_fld_values_emf_gridval( this, e, b, g_space, nx_p_min, t, lbin, u
       case( p_quadratic, p_quartic )
         do j2 = 1, p_f_dim
           do j1 = 1, p_x_dim
+            ! The solver keeps B1 on axis for every interpolation order.
+            if (this%cylindrical .and. j1 == 2) cycle
             odx_b(j1,j2) = odx_b(j1,j2) + 0.5_p_double*ldx(j1)
             odx_e(j1,j2) = odx_e(j1,j2) + 0.5_p_double*ldx(j1)
           enddo

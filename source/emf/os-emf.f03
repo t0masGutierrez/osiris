@@ -646,6 +646,7 @@ subroutine init_emf( this, part_grid_center, part_interpolation, &
   call setup( this%smooth, dx, sim_options%gamma )
 
   ! Initial field values must be setup before the rest of the object
+  this%init_emf%cylindrical = grid%coordinates == p_cylindrical_b
   call this%init_emf%setup( .false., part_interpolation, restart, restart_handle )
 
   if ( restart ) then
@@ -744,6 +745,7 @@ subroutine init_emf( this, part_grid_center, part_interpolation, &
     call this%ext_e%new(this%e)
 
     ! setup the external field object
+    this%ext_emf%cylindrical = grid%coordinates == p_cylindrical_b
     call this%ext_emf%setup( (this%ext_fld==p_extfld_dynamic), part_interpolation, restart, restart_handle )
 
     ! setup the values of static external fields
@@ -801,7 +803,8 @@ subroutine init_emf( this, part_grid_center, part_interpolation, &
   endif
 
   ! Setup diagnostics
-  call this % diag % init( this%ext_fld == p_extfld_none, this%part_fld_alloc, part_interpolation )
+  call this % diag % init( this%ext_fld == p_extfld_none, this%part_fld_alloc, &
+                           part_interpolation, this%init_emf%cylindrical )
 
 end subroutine init_emf
 !-----------------------------------------------------------------------------------------

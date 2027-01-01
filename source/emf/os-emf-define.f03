@@ -131,6 +131,7 @@ type :: t_emf_gridval
   real(p_k_fld), dimension(p_x_dim) :: dipole_e_x0
   real(p_k_fld)                     :: dipole_e_r0
 
+  logical :: cylindrical = .false.
   integer :: interpolation
 
   contains
