@@ -665,6 +665,18 @@ subroutine GET_EMF_3D( bp, ep, b, e, ix, x, np )
   real(p_k_part), dimension(:,:), intent(in) :: x
   integer, intent(in) :: np
 
+  ! Give the compiler the fixed component stride of the Yee fields.
+  ! Preserve each grid's lower bounds, including its guard cells.
+  call interpolate( b%f3, e%f3 )
+
+contains
+
+  subroutine interpolate( bf, ef )
+    real(p_k_fld), intent(in) :: bf(p_f_dim, &
+        lbound(b%f3,2):ubound(b%f3,2), lbound(b%f3,3):ubound(b%f3,3), lbound(b%f3,4):ubound(b%f3,4))
+    real(p_k_fld), intent(in) :: ef(p_f_dim, &
+        lbound(e%f3,2):ubound(e%f3,2), lbound(e%f3,3):ubound(e%f3,3), lbound(e%f3,4):ubound(e%f3,4))
+
   ! local variables
   real(p_k_fld) :: dx1, dx2, dx3
   integer :: h1, h2, h3
@@ -719,9 +731,9 @@ subroutine GET_EMF_3D( bp, ep, b, e, ix, x, np )
          f3line = 0
       
          do k1 = LP, UP
-           f1line = f1line + e%f3(1,i1h + k1, i2  + k2, i3  + k3) * w1h(k1)
-           f2line = f2line + e%f3(2,i1  + k1, i2h + k2, i3  + k3) * w1(k1)
-           f3line = f3line + e%f3(3,i1  + k1, i2  + k2, i3h + k3) * w1(k1)
+           f1line = f1line + ef(1,i1h + k1, i2  + k2, i3  + k3) * w1h(k1)
+           f2line = f2line + ef(2,i1  + k1, i2h + k2, i3  + k3) * w1(k1)
+           f3line = f3line + ef(3,i1  + k1, i2  + k2, i3h + k3) * w1(k1)
          enddo
       
          f1plane = f1plane + f1line * w2(k2)
@@ -754,9 +766,9 @@ subroutine GET_EMF_3D( bp, ep, b, e, ix, x, np )
          f3line = 0
       
          do k1 = LP, UP
-           f1line = f1line + b%f3(1,i1  + k1, i2h + k2, i3h + k3) * w1(k1)
-           f2line = f2line + b%f3(2,i1h + k1, i2  + k2, i3h + k3) * w1h(k1)
-           f3line = f3line + b%f3(3,i1h + k1, i2h + k2, i3  + k3) * w1h(k1)
+           f1line = f1line + bf(1,i1  + k1, i2h + k2, i3h + k3) * w1(k1)
+           f2line = f2line + bf(2,i1h + k1, i2  + k2, i3h + k3) * w1h(k1)
+           f3line = f3line + bf(3,i1h + k1, i2h + k2, i3  + k3) * w1h(k1)
          enddo
       
          f1plane = f1plane + f1line * w2h(k2)
@@ -775,6 +787,7 @@ subroutine GET_EMF_3D( bp, ep, b, e, ix, x, np )
      
   enddo
 
+  end subroutine interpolate
 
 end subroutine GET_EMF_3D
 !-----------------------------------------------------------------------------------------
