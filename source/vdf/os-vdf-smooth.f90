@@ -9,6 +9,7 @@ module m_vdf_smooth
 
 #include "memory/memory.h"
 
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use m_parameters
   use m_utilities
   use m_vdf_define
@@ -281,6 +282,10 @@ subroutine read_nml_smooth( this, input_file, nml_name )
       endif
     enddo
 
+    if (.not. ieee_is_finite(laserkdx_omega0)) then
+      print *, "Invalid laserkdx_omega0: frequency must be finite"
+      call abort_program( p_err_invalid )
+    endif
     if (laserkdx_omega0 <= 0.0) then
       print *, "Error reading smooth parameters."
       print *, "Invalid laserkdx_omega0, or laserkdx_omega0 not specified"
@@ -350,6 +355,15 @@ subroutine read_nml_smooth( this, input_file, nml_name )
           endif
           this%order(i) = order(i)
 
+          if (.not. ieee_is_finite(digital_fc(i)) .or. .not. ieee_is_finite(digital_A(i))) then
+            print *, "Invalid digital filter parameters: values must be finite"
+            call abort_program( p_err_invalid )
+          endif
+          if (digital_fc(i) <= 0.0_p_double .or. digital_fc(i) >= 1.0_p_double) then
+            print *, "Invalid digital filter parameters: digital_fc must be between 0 and 1"
+            call abort_program( p_err_invalid )
+          endif
+
           this%digital_A(i)  = digital_A(i)
           this%digital_fc(i) = digital_fc(i)
 
@@ -371,6 +385,14 @@ subroutine read_nml_smooth( this, input_file, nml_name )
     ! store custom values
     do i = 1, p_x_dim
       if ( this%type(i) == p_custom ) then
+         if (.not. all(ieee_is_finite(swfj(:,1:this%order(i),i)))) then
+           print *, "Invalid custom filter: weights must be finite"
+           call abort_program( p_err_invalid )
+         endif
+         if (any(sum(swfj(:,1:this%order(i),i),dim=1) == 0.0_p_double)) then
+           print *, "Invalid custom filter: each pass must have a nonzero weight sum"
+           call abort_program( p_err_invalid )
+         endif
          this%scoef( :, i ) = combine_kernel3( swfj(:,:,i), this%order(i), this%max_order )
       endif
     enddo
@@ -468,9 +490,17 @@ subroutine setup_smooth( this, dx, gamma )
          total = total + this%scoef( j, i )
        enddo
 
+       if (.not. ieee_is_finite(total) .or. total == 0.0_p_double) then
+         print *, "Invalid smoothing weight sum on axis ", i
+         call abort_program( p_err_invalid )
+       endif
        do j = (this%max_order+1) - this%order(i), (this%max_order+1) + this%order(i)
          this%scoef( j, i ) = this%scoef( j, i )/total
        enddo
+       if (.not. all(ieee_is_finite(this%scoef(:,i)))) then
+         print *, "Invalid normalized smoothing weights on axis ", i
+         call abort_program( p_err_invalid )
+       endif
     endif
   enddo
 

@@ -81,6 +81,7 @@ contains
 !---------------------------------------------------
 subroutine read_nml_time_step( this, input_file )
 
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use m_input_file
 
   implicit none
@@ -122,7 +123,13 @@ subroutine read_nml_time_step( this, input_file )
 	call abort_program( p_err_invalid )
   endif
 
-  if (dt == 0.0) then
+  if (.not. ieee_is_finite(dt)) then
+    print *, "Error: dt must be finite and positive"
+    call abort_program( p_err_invalid )
+  else if (dt < 0.0) then
+    print *, "Error: dt must be finite and positive"
+    call abort_program( p_err_invalid )
+  else if (dt == 0.0) then
 	print *, "Error: dt = 0.0"
 	print *, "aborting..."
 	call abort_program( p_err_invalid )

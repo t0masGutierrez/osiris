@@ -80,6 +80,7 @@ contains
 !---------------------------------------------------
 subroutine read_nml_time( this, input_file )
 
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use m_input_file
 
   implicit none
@@ -117,6 +118,11 @@ subroutine read_nml_time( this, input_file )
 	print *, "Error reading time parameters"
 	print *, "aborting..."
 	call abort_program( p_err_invalid )
+  endif
+
+  if (.not. ieee_is_finite(tmin) .or. .not. ieee_is_finite(tmax)) then
+    print *, "Error: time limits must be finite"
+    call abort_program( p_err_invalid )
   endif
 
   this%tmin = tmin
