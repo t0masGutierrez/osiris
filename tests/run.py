@@ -171,6 +171,53 @@ class OsirisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             search(5.0, trial)
 
+    def test_lehe_stability(self):
+        # Each grid has 16 cells per axis. In 3D both transverse axes
+        # contribute even when dt is smaller than every cell width.
+        cases = (
+            ((1, 0.25), 0.0375, False),
+            ((1, 0.25), 0.015625, True),
+            ((1, 4), 0.07, False),  # Keep the longitudinal limit.
+            ((4, 4, 4), 0.2, False),
+            ((4, 4, 4), 0.175, True),  # Above the Yee limit.
+            ((4, 8, 2), 0.122, False),
+        )
+        for lengths, dt, stable in cases:
+            dim = len(lengths)
+            with self.subTest(lengths=lengths, dt=dt):
+                directory = self.directory / str(dt)
+                directory.mkdir()
+                xmax = ", ".join(map(str, lengths))
+                # Alternate the sign of E1 in each transverse direction.
+                field = "*".join(f"sin({16 * math.pi / length}*x{i})"
+                                 for i, length in enumerate(lengths[1:], 2))
+                (directory / "os-stdin").write_text(
+                    f"node_conf {{ node_number(1:{dim}) = {dim}*1, "
+                    f"if_periodic(1:{dim}) = {dim}*.true., }}\n"
+                    f"grid {{ nx_p(1:{dim}) = {dim}*16, }}\n"
+                    f"time_step {{ dt = {dt}, ndump = 1, }}\n"
+                    f"space {{ xmin(1:{dim}) = {dim}*0.0, xmax(1:{dim}) = {xmax}, }}\n"
+                    f"time {{ tmin = 0.0, tmax = {4 * dt}, }}\n"
+                    'el_mag_fld { solver = "lehe", type_init_e(1) = "math func", '
+                    f'init_e_mfunc(1) = "{field}", }}\n'
+                    "emf_bound {}\n"
+                    "diag_emf { ndump_fac_ene_int = 1, }\n"
+                    "particles { num_species = 0, }\n"
+                )
+                expected = ("Osiris run completed normally" if stable else
+                            "Lehe solver stability condition violated")
+                self.run_case(BIN / f"osiris-{dim}D.e", directory, [], expected,
+                              expect_success=stable)
+
+                if stable:
+                    # For this mode the first step multiplies E1 by 1 - 2T.
+                    transverse = sum((16 * dt / length)**2 for length in lengths[1:])
+                    rows = (directory / "HIST" / "fld_ene").read_text().splitlines()[2:]
+                    initial, first = (float(row.split()[5]) for row in rows[:2])
+                    self.assertGreater(initial, 0)
+                    self.assertAlmostEqual(first / initial, (1 - 2 * transverse)**2,
+                                           delta=1e-5)
+
     def test_wave_convergence(self):
         # In vacuum the exact electric energy is 2*cos(pi*t/4)**2.
         # Halving both spacings should reduce the maximum error by about four.
