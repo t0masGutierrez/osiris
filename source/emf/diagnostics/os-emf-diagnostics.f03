@@ -46,8 +46,12 @@ subroutine report_energy_emf( this, no_co, tstep, t )
      call this%fill_data( tstep )
 
      ! get local e and b field integrals
-     call total( this%b, temp_int, pow = 2 )
-     call total( this%e, temp_int(p_f_dim+1:), pow = 2 )
+     if (this%coordinates == p_cylindrical_b) then
+       call cylindrical_sums()
+     else
+       call total( this%b, temp_int, pow = 2 )
+       call total( this%e, temp_int(p_f_dim+1:), pow = 2 )
+     endif
 
      ! sum up results from all nodes
      call reduce_array( no_co, temp_int, operation = p_sum)
@@ -88,6 +92,31 @@ subroutine report_energy_emf( this, no_co, tstep, t )
   endif
 
   call end_event( diag_emf_ev )
+
+contains
+
+  subroutine cylindrical_sums()
+    ! Integrate r*F**2 per radian. The common dz*dr/2 is applied after reduction.
+    ! Each rank owns rings starting at its B1 nodes, including the last ring
+    ! whose right endpoint is in the upper guard cell.
+    integer :: i, j
+    real(p_double) :: r, dr
+    real(p_double), dimension(6) :: left, right, middle
+
+    dr = this%e%dx_(2)
+    temp_int = 0.0_p_double
+    do j = 1, this%e%nx_(2)
+      r = (this%gix_pos(2) + j - 2) * dr
+      do i = 1, this%e%nx_(1)
+        ! B1, B3 and E2 lie at ring edges. B2, E1 and E3 lie at midpoints.
+        left = real((/this%b%f2(:,i,j), this%e%f2(:,i,j)/), p_double)
+        right = real((/this%b%f2(:,i,j+1), this%e%f2(:,i,j+1)/), p_double)
+        middle = (r + 0.5_p_double*dr) * right**2
+        temp_int = temp_int + merge(0.5_p_double*(r*left**2 + (r+dr)*right**2), &
+                       middle, (/.true.,.false.,.true.,.false.,.true.,.false./))
+      enddo
+    enddo
+  end subroutine cylindrical_sums
 
 end subroutine report_energy_emf
 !-----------------------------------------------------------------------------------------
