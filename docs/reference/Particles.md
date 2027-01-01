@@ -73,11 +73,12 @@ current from multiple species directly to the global current grid.
 However, for cases with zero net current (at initialization), the
 differences due to roundoff will cause a numeric noise of the order
 $10^{-12} - 10^{-15}$ that can lead to instabilities.
-Setting this parameter to `.true.` will deposit each species on a clean
-grid, then add the grid results from all species. This technique
-effectively eliminates the numeric noise (roundoff errors are
-independent of the sign), but has the caveat of requiring more memory for
-the extra current grids.
+Set this parameter to `.true.` to deposit each species on a clean grid.
+With multiple threads, OSIRIS sums the thread grids for each species
+before it adds the species currents. This requires one extra current
+grid per process and a separate sum for each species. Equal and opposite
+currents can cancel exactly if the particle order and thread assignments
+match.
 
 **grid_center** - specifies if the field values are centered at the corner of the cell (full momentum conserving).
 
