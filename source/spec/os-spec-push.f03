@@ -385,7 +385,7 @@ subroutine dudt_boris( this, emf, dt, i0, i1, energy, t )
   real(p_k_part) :: u2
   real(p_double) :: loc_ene
 
-  real(p_k_part), dimension(p_p_dim) :: fp, vtmp
+  real(p_k_part), dimension(p_p_dim) :: fp, vtmp, rotated
   real(p_k_part) :: f2, gam, v_dot_e, fac, cor
 
   ! get factor that includes timestep and charge-to-mass ratio
@@ -516,20 +516,15 @@ subroutine dudt_boris( this, emf, dt, i0, i1, energy, t )
       bp(3,i) = bp(3,i)*gam_tem(i)
     end do
 
-    ! Get u'
+    ! Keep both operations in order and store u' once for the spin update.
     pp = ptrcur
     do i=1,np
-      this%p(1,pp) = utemp(1,i) + utemp(2,i) * bp(3,i)
-      this%p(2,pp) = utemp(2,i) + utemp(3,i) * bp(1,i)
-      this%p(3,pp) = utemp(3,i) + utemp(1,i) * bp(2,i)
-      pp = pp + 1
-    end do
-
-    pp = ptrcur
-    do i=1,np
-      this%p(1,pp) = this%p(1,pp) - utemp(3,i) * bp(2,i)
-      this%p(2,pp) = this%p(2,pp) - utemp(1,i) * bp(3,i)
-      this%p(3,pp) = this%p(3,pp) - utemp(2,i) * bp(1,i)
+      rotated(1) = utemp(1,i) + utemp(2,i) * bp(3,i)
+      rotated(2) = utemp(2,i) + utemp(3,i) * bp(1,i)
+      rotated(3) = utemp(3,i) + utemp(1,i) * bp(2,i)
+      this%p(1,pp) = rotated(1) - utemp(3,i) * bp(2,i)
+      this%p(2,pp) = rotated(2) - utemp(1,i) * bp(3,i)
+      this%p(3,pp) = rotated(3) - utemp(2,i) * bp(1,i)
       pp = pp + 1
     end do
 
@@ -548,32 +543,20 @@ subroutine dudt_boris( this, emf, dt, i0, i1, energy, t )
       bp(3,i) = bp(3,i) * otsq(i)
     end do
 
-    ! Rotate from u- to u+ using u'
+    ! Rotate from u- to u+ using u', then apply the second electric half step.
     pp = ptrcur
     do i=1,np
-      utemp(1,i) = utemp(1,i) + this%p(2,pp) * bp(3,i)
-      utemp(2,i) = utemp(2,i) + this%p(3,pp) * bp(1,i)
-      utemp(3,i) = utemp(3,i) + this%p(1,pp) * bp(2,i)
+      rotated(1) = utemp(1,i) + this%p(2,pp) * bp(3,i)
+      rotated(2) = utemp(2,i) + this%p(3,pp) * bp(1,i)
+      rotated(3) = utemp(3,i) + this%p(1,pp) * bp(2,i)
+      rotated(1) = rotated(1) - this%p(3,pp) * bp(2,i)
+      rotated(2) = rotated(2) - this%p(1,pp) * bp(3,i)
+      rotated(3) = rotated(3) - this%p(2,pp) * bp(1,i)
+      this%p(1,pp) = rotated(1) + ep(1,i)
+      this%p(2,pp) = rotated(2) + ep(2,i)
+      this%p(3,pp) = rotated(3) + ep(3,i)
       pp = pp + 1
     end do
-
-    pp = ptrcur
-    do i=1,np
-      utemp(1,i) = utemp(1,i) - this%p(3,pp) * bp(2,i)
-      utemp(2,i) = utemp(2,i) - this%p(1,pp) * bp(3,i)
-      utemp(3,i) = utemp(3,i) - this%p(2,pp) * bp(1,i)
-      pp = pp + 1
-    end do
-
-    ! Perform second half of electric field acceleration.
-    pp = ptrcur
-    do i=1,np
-      this%p(1,pp) = utemp(1,i) + ep(1,i)
-      this%p(2,pp) = utemp(2,i) + ep(2,i)
-      this%p(3,pp) = utemp(3,i) + ep(3,i)
-      pp = pp + 1
-    end do
-
 
     ! second half push of radiation reaction
     if ( this%rad_react ) then
