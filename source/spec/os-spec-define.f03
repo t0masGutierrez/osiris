@@ -48,6 +48,7 @@ private
 ! string to id restart data
 character(len=*), parameter :: p_spec_rst_id = "species rst data - 0x000F"
 public :: p_spec_rst_id
+integer, public, save :: momentum_ev = 0, deposition_ev = 0
 
 ! minimal block size to be used when growing particle buffers
 integer, parameter :: p_spec_buf_block = 131072 ! 128k

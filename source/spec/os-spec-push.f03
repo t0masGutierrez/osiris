@@ -10,6 +10,7 @@ module m_species_push
 #include "memory/memory.h"
 
 use m_parameters
+use m_logprof, only: begin_event, end_event
 
 use m_species_define
 use m_species_current
@@ -1384,7 +1385,12 @@ subroutine advance_deposit_1d( this, emf, jay, energy, gdt, i0, i1, t )
   dt_dx1 = real( gdt/this%dx(1), p_k_part )
 
   ! update momenta
-  if ( .not. this%free_stream ) call this%dudt( emf, gdt, i0, i1, energy, t )
+  if ( .not. this%free_stream ) then
+    ! Only thread zero owns the first particle. Timer state is shared.
+    if (i0 == 1 .and. i1 >= i0) call begin_event(momentum_ev)
+    call this%dudt( emf, gdt, i0, i1, energy, t )
+    if (i0 == 1 .and. i1 >= i0) call end_event(momentum_ev)
+  endif
 
   ! loop through all particles
   do ptrcur = i0, i1, p_cache_size
@@ -1414,11 +1420,13 @@ subroutine advance_deposit_1d( this, emf, jay, energy, gdt, i0, i1, t )
      end do
 
      ! Deposit current
+     if (i0 == 1) call begin_event(deposition_ev)
      call this % dep_current_1d( jay, dxi, xbuf, &
         this%ix(:,ptrcur:), this%x(:,ptrcur:), &
         this%q(ptrcur:), rgamma,     &
         this%p(:,ptrcur:),      &
         np, gdt )
+     if (i0 == 1) call end_event(deposition_ev)
 
      ! copy data from buffer to species data
      pp = ptrcur
@@ -1460,7 +1468,12 @@ subroutine advance_deposit_2d( this, emf, jay, energy, gdt, i0, i1, t )
   dt_dx2 = real( gdt/this%dx(2), p_k_part )
 
   ! update momenta
-  if ( .not. this%free_stream ) call this%dudt( emf, gdt, i0, i1, energy, t )
+  if ( .not. this%free_stream ) then
+    ! Only thread zero owns the first particle. Timer state is shared.
+    if (i0 == 1 .and. i1 >= i0) call begin_event(momentum_ev)
+    call this%dudt( emf, gdt, i0, i1, energy, t )
+    if (i0 == 1 .and. i1 >= i0) call end_event(momentum_ev)
+  endif
 
   ! advance position of particles i0 to i1 in chunks of p_cache_size
   do ptrcur = i0, i1, p_cache_size
@@ -1496,11 +1509,13 @@ subroutine advance_deposit_2d( this, emf, jay, energy, gdt, i0, i1, t )
      end do
 
      ! Deposit current
+     if (i0 == 1) call begin_event(deposition_ev)
      call this % dep_current_2d( jay, dxi, xbuf, &
                          this%ix(:,ptrcur:), this%x(:,ptrcur:), &
                          this%q(ptrcur:), rgamma,     &
                          this%p(:,ptrcur:),      &
                          np, gdt )
+     if (i0 == 1) call end_event(deposition_ev)
 
     ! copy data from buffer to species data trimming positions
     pp = ptrcur
@@ -1545,7 +1560,12 @@ subroutine advance_deposit_3d( this, emf, jay, energy, gdt, i0, i1, t )
   dt_dx(3) = real( gdt/this%dx(3), p_k_part )
 
   ! update momenta
-  if ( .not. this%free_stream ) call this%dudt( emf, gdt, i0, i1, energy, t )
+  if ( .not. this%free_stream ) then
+    ! Only thread zero owns the first particle. Timer state is shared.
+    if (i0 == 1 .and. i1 >= i0) call begin_event(momentum_ev)
+    call this%dudt( emf, gdt, i0, i1, energy, t )
+    if (i0 == 1 .and. i1 >= i0) call end_event(momentum_ev)
+  endif
 
   ! loop through all the particles
   do ptrcur = i0, i1, p_cache_size
@@ -1583,9 +1603,11 @@ subroutine advance_deposit_3d( this, emf, jay, energy, gdt, i0, i1, t )
      end do
 
      ! Deposit current
+     if (i0 == 1) call begin_event(deposition_ev)
      call this % dep_current_3d( jay, dxi, xbuf, &
                        this%ix(:,ptrcur:), this%x(:,ptrcur:), &
                        this%q(ptrcur:), np, gdt )
+     if (i0 == 1) call end_event(deposition_ev)
 
     ! copy data from buffer to species data trimming positions
      pp = ptrcur
@@ -1643,7 +1665,12 @@ subroutine advance_deposit_cyl_2d( this, emf, jay, energy, gdt, i0, i1, t )
 
   ! advance momenta using EM fields
   ! the particle momenta will be further changed below
-  if ( .not. this%free_stream ) call this%dudt( emf, gdt, i0, i1, energy, t )
+  if ( .not. this%free_stream ) then
+    ! Only thread zero owns the first particle. Timer state is shared.
+    if (i0 == 1 .and. i1 >= i0) call begin_event(momentum_ev)
+    call this%dudt( emf, gdt, i0, i1, energy, t )
+    if (i0 == 1 .and. i1 >= i0) call end_event(momentum_ev)
+  endif
 
   ! Since r = 0 is at the center of cell ix2 = 1 the radial position of particles will be
   ! - Positions defined with regard to the center of the cell (odd interpolation)
@@ -1716,11 +1743,13 @@ subroutine advance_deposit_cyl_2d( this, emf, jay, energy, gdt, i0, i1, t )
      end do
 
      ! Deposit current
+     if (i0 == 1) call begin_event(deposition_ev)
      call this % dep_current_2d( jay, dxi, xbuf, &
                          this%ix(:,ptrcur:), this%x(:,ptrcur:), &
                          this%q(ptrcur:), rgamma,     &
                          this%p(:,ptrcur:),      &
                          np, gdt )
+     if (i0 == 1) call end_event(deposition_ev)
 
     ! copy data from buffer to species data trimming positions
     pp = ptrcur
