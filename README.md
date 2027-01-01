@@ -73,6 +73,11 @@ The tests use normalized units. The 1D cases below have periodic boundaries.
   The test checks the signed field and current against the linear leapfrog
   solution at 17 times. Increasing the density from 1 to 4 must double the
   plasma frequency before the correction for the finite time step.
+- `gyro-1d` starts with electrons at a Lorentz factor of 5. Their density
+  is 1e-8 to keep the electric field from their current small. The test
+  compares both transverse velocity components with the relativistic Boris
+  rotation at 16 times. Reversing the field must reverse the rotation.
+  This tests velocity, not the position of individual particles.
 - `charge-1d` moves an electron cloud across the boundary.
   The test checks the total charge and the local continuity equation in all
   32 cells over eight steps. It uses the saved charge density and current

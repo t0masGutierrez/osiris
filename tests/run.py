@@ -116,6 +116,33 @@ class OsirisTests(unittest.TestCase):
                             self.assertAlmostEqual(value, expected, delta=amplitude * 2e-5,
                                                    msg=f"{name}, step {step}, cell {i}")
 
+    def test_relativistic_gyromotion(self):
+        # The electrons have the same momentum. Their transverse current
+        # divided by their charge density gives their signed velocity.
+        deck = (DECKS / "gyro-1d").read_text()
+        density, momentum, dt = 1e-8, math.sqrt(24), 1 / 32
+        gamma = math.sqrt(1 + momentum**2)
+        speed = momentum / gamma
+        for field in (5, -5):
+            with self.subTest(field=field):
+                directory = self.directory / str(field)
+                directory.mkdir()
+                case = deck.replace("init_b0(1) = 5.0", f"init_b0(1) = {field}.0")
+                (directory / "os-stdin").write_text(case)
+                self.run_case(BIN / "osiris-1D.e", directory, [],
+                              "Osiris run completed normally")
+                # The Boris method rotates u2 toward u3 for electrons in
+                # positive B1. Current is first deposited after the first push.
+                phase = 2 * math.atan(field * dt / (2 * gamma))
+                for sample in range(1, 17):
+                    step = sample * 16
+                    for name, component in (("j2", math.cos), ("j3", math.sin)):
+                        expected = speed * component(step * phase)
+                        path = directory / "MS/FLD" / name / f"{name}-{sample:06d}.zdf"
+                        for i, value in enumerate(read_grid(path, (16,))):
+                            self.assertAlmostEqual(-value / density, expected, delta=2e-5,
+                                                   msg=f"{name}, step {step}, cell {i}")
+
     def test_charge_conservation(self):
         check_charge(self)
 
