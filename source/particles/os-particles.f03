@@ -1414,7 +1414,29 @@ subroutine advance_deposit_particles( this, emf, jay, tstep, t, no_co, options )
 #endif
 
     nt = n_threads( no_co )
-    if ( nt > 1 ) then
+    if ( nt > 1 .and. this%low_jay_roundoff .and. this%num_species > 1 ) then
+        ! Combine threads before adding each species. This keeps opposite
+        ! currents independent until their final sum, with one extra grid.
+        call this%jay_tmp%zero()
+        species => this%species
+        do while ( associated(species) )
+            call begin_event( pushev )
+            !$omp parallel do
+            do tid = 1, nt
+                call jay%pf(tid)%zero()
+                call species%push( emf, jay%pf(tid), t, tstep, tid-1, nt, options )
+            enddo
+            !$omp end parallel do
+            call end_event( pushev )
+
+            call begin_event( reduce_current_ev )
+            call reduce( jay%pf )
+            call add( this%jay_tmp, jay%pf(1) )
+            call end_event( reduce_current_ev )
+            species => species%next
+        enddo
+        jay%pf(1) = this%jay_tmp
+    else if ( nt > 1 ) then
         
         call begin_event( pushev )
 

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 from charge import check_charge, check_charge_3d, read_grid
+from conservation import ConservationTests  # Include these cases in unittest discovery.
 from optimize import measure, search
 from smoothing import check_smoothing_3d
 from wave_sensitivity import wave_energy

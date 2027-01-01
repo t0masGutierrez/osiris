@@ -343,8 +343,8 @@ end interface
 
 interface
 
-  subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv_msg )
-  import t_emf, t_space, t_grid, t_node_conf, t_time_step, p_double, t_vdf_msg
+  subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv_msg, rho )
+  import t_emf, t_space, t_grid, t_node_conf, t_time_step, p_double, t_vdf_msg, t_vdf
   class( t_emf ),      intent(inout) :: this
   type( t_space ),     intent(in) :: g_space
   class( t_grid ),      intent(in) :: grid
@@ -352,6 +352,7 @@ interface
   type( t_time_step ), intent(in) :: tstep
   real(p_double),      intent(in) :: t
   type(t_vdf_msg), dimension(2), intent(inout) :: send_msg, recv_msg
+  type(t_vdf), intent(in), optional :: rho
 
   end subroutine
 end interface

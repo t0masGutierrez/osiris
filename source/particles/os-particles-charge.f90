@@ -258,7 +258,7 @@ subroutine deposit_charge_part( this, g_space, grid, no_co, charge, send_msg, re
 #if P_X_DIM == 2
     ! normalize charge for cylindrical coordinates
     if ( grid%coordinates == p_cylindrical_b ) then
-      call norm_charge_cyl( charge, grid%my_nx( 1, p_r_dim ), real( ldx( p_r_dim ), p_k_fld ) )
+      call norm_charge_cyl( charge, grid%my_nx( 1, p_r_dim ), real( charge%dx_( p_r_dim ), p_k_fld ) )
     endif
 #endif
   endif
