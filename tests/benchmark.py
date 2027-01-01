@@ -63,6 +63,11 @@ def main():
     walls, peaks, timings = zip(*results)
     times = {name: median(t[name] for t in timings) for name in timings[0]}
     print(f" Median{median(walls):12.6f}{times.pop('loop'):12.6f}{median(peaks):18.2f}")
+    detail = ("particle momentum", "current deposition")
+    if all(name in times for name in detail):
+        print("\nMedian times within advance deposit (s)")
+        for name in detail:
+            print(f"{times[name]:12.6f}  {name}")
     print("\nLargest median event times (s). Events can overlap.")
     for name in sorted(times, key=times.get, reverse=True)[:5]:
         print(f"{times[name]:12.6f}  {name}")

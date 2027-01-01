@@ -96,7 +96,12 @@ python3 tests/benchmark.py --dim 3 --runs 3
 The benchmark runs one process with one thread in a new temporary directory for each run.
 It reports elapsed time, simulation loop time and peak resident memory in MiB.
 The final table lists the five operations with the longest median times.
-Their times can overlap.
+Their times can overlap. The standard Fortran particle solver includes
+`particle momentum` (field interpolation and momentum update) and
+`current deposition` in `advance deposit`. The rest includes position
+updates and loop overhead. With multiple threads, the two inner timers
+measure only thread zero on each process. Other solvers, including the
+combined SIMD routines, can leave these timers at zero.
 
 Use `--binary PATH` to measure another executable and `--deck PATH` to use a
 self-contained input file. For a comparison, use the same input, precision and

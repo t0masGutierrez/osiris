@@ -1280,6 +1280,8 @@ subroutine init_particles( this, g_space, jay, emf, &
     ! setup events in this file
     if (pushev==0) then
         pushev            = create_event('advance deposit')
+        momentum_ev       = create_event('particle momentum')
+        deposition_ev     = create_event('current deposition')
         reduce_current_ev = create_event('reduce current')
         
         partboundev       = create_event('update particle boundary')
