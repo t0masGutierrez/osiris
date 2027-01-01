@@ -2825,17 +2825,28 @@ subroutine DEP_CURRENT_3D( jay, dxi, xnew, ixold, xold, q, np, dt )
   integer         :: ix,jx,kx, k1, k2, k3
   integer         :: i, nsplit
 
+#ifdef VEC_WIDTH
+  ! The vector splitter pads the last group and sets the segment order.
   type(t_vp3D), dimension( 4*p_cache_size ) :: vpbuf3D
-
-  ! executable statements
-
-
-  ! split particles
-  call split_3d( dxi, xnew, ixold, xold, q, np,  vpbuf3D, nsplit )
+  call split_3d( dxi, xnew, ixold, xold, q, np, vpbuf3D, nsplit )
+#else
+  integer, parameter :: path_batch = 128
+  integer :: first, last
+  type(t_vp3D), dimension( 4*path_batch ) :: vpbuf3D
+#endif
 
   jnorm1 = real( jay%dx_(1) / dt / 3, p_k_fld )
   jnorm2 = real( jay%dx_(2) / dt / 3, p_k_fld )
   jnorm3 = real( jay%dx_(3) / dt / 3, p_k_fld )
+
+#ifndef VEC_WIDTH
+  ! Keep up to four segments per particle. Process consecutive particles
+  ! in their original order so each grid cell receives the same sum.
+  do first = 1, np, path_batch
+    last = min(first + path_batch - 1, np)
+    call split_3d( dxi(:,first:last), xnew(:,first:last), ixold(:,first:last), &
+                   xold(:,first:last), q(first:last), last-first+1, vpbuf3D, nsplit )
+#endif
 
    ! deposit current from virtual particles
    do i=1,nsplit
@@ -2899,6 +2910,9 @@ subroutine DEP_CURRENT_3D( jay, dxi, xnew, ixold, xold, q, np, dt )
        enddo
      enddo
    enddo
+#ifndef VEC_WIDTH
+  enddo
+#endif
 
 end subroutine DEP_CURRENT_3D
 !-----------------------------------------------------------------------------------------
