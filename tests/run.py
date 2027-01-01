@@ -291,6 +291,25 @@ class OsirisTests(unittest.TestCase):
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
                       "Error: dt = 0.0", expect_success=False)
 
+    def test_invalid_time_and_fields(self):
+        deck = (DECKS / "uniform-1d").read_text()
+        cases = [
+            ("dt = 0.125", "dt = -0.125", "dt must be finite and positive"),
+            ("dt = 0.125", "dt = NaN", "dt must be finite and positive"),
+            ("dt = 0.125", "dt = Infinity", "dt must be finite and positive"),
+            ("tmax = 0.5", "tmax = NaN", "time limits must be finite"),
+            ("tmin = 0.0", "tmin = -Infinity", "time limits must be finite"),
+            ("init_e0(2) = 2.0", "init_e0(2) = NaN", "field parameters must be finite"),
+            ("init_b0(1) = 1.0", "init_b0(1) = Infinity", "field parameters must be finite"),
+            ("init_b0(1) = 1.0", "ext_b0(1) = NaN", "field parameters must be finite"),
+        ]
+        for original, replacement, message in cases:
+            with self.subTest(setting=replacement):
+                self.assertIn(original, deck)
+                (self.directory / "invalid").write_text(deck.replace(original, replacement))
+                self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
+                              message, expect_success=False)
+
     def test_invalid_physics_inputs(self):
         deck = (DECKS / "base-1d").read_text()
         cases = [

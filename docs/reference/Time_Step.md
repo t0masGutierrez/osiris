@@ -16,8 +16,7 @@ must be present in the input file. It accepts the following data:
 - **ndump**, integer, default = 0
 - **dump_start**, integer, default = 0
 
-**dt** specifies the time step in simulation units. It must be different
-from 0.0.
+**dt** specifies the time step in simulation units. It must be finite and positive.
 
 **ndump** specifies the number of iterations between any diagnostic or
 restart file dumps. If set to 0 all dumps will be turned off. This value

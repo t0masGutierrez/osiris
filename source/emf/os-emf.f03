@@ -273,6 +273,7 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
 !       read necessary information from inputdec
 !-----------------------------------------------------------------------------------------
 
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use m_system
   use m_parameters
 
@@ -409,6 +410,15 @@ subroutine read_input_emf( this, input_file, periodic, if_move, grid, dx, dt, ga
         SCR_ROOT(" - emf parameters missing, using default")
       endif
     endif
+  endif
+
+  if (.not. all(ieee_is_finite([ init_b0, init_e0, ext_b0, ext_e0, &
+       init_dipole_b_m, init_dipole_b_x0, init_dipole_b_r0, &
+       init_dipole_e_p, init_dipole_e_x0, init_dipole_e_r0, &
+       ext_dipole_b_m, ext_dipole_b_x0, ext_dipole_b_r0, &
+       ext_dipole_e_p, ext_dipole_e_x0, ext_dipole_e_r0 ]))) then
+    print *, "Error: field parameters must be finite"
+    call abort_program( p_err_invalid )
   endif
 
   call this%allocate_objs()
