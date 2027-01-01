@@ -33,6 +33,7 @@ private
 
 ! string to id restart data
 character(len=*), parameter :: p_current_rst_id = "electric current rst data - 0x0001"
+character(len=*), parameter :: p_current_data_rst_id = "electric current rst data - 0x0002"
 integer, public :: smoothev = 0, jayboundev
 
 !-----------------------------------------------------------------------------------------
@@ -46,6 +47,7 @@ type :: t_current
   !   if jay needs to be copied from the GPU to be
   !   output for diagnostics.
   integer :: n_current_jay = 0
+  integer :: missing_current_step = -1
 
   ! vdf holding current data
   type( t_vdf ), dimension(:), pointer :: pf => null()
@@ -480,13 +482,18 @@ subroutine write_checkpoint_current( this, restart_handle )
   integer :: ierr
   character(len=*), parameter :: err_msg = 'error writing restart data for electric current object.'
 
-  restart_io_wr( p_current_rst_id, restart_handle, ierr )
+  ! The first diagnostic after a restart needs the previous deposition.
+  ! Keep the original, smaller record when current reports are disabled.
+  if ( associated(this%diag%reports) ) then
+    restart_io_wr( p_current_data_rst_id, restart_handle, ierr )
+  else
+    restart_io_wr( p_current_rst_id, restart_handle, ierr )
+  endif
   CHECK_ERROR( ierr, err_msg, p_err_rstrd )
 
   restart_io_wr( this%n_current_jay, restart_handle, ierr )
   CHECK_ERROR( ierr, err_msg, p_err_rstrd )
 
-  ! no need to write electric current data, only structure information
   restart_io_wr( this%pf(1)%x_dim_, restart_handle, ierr )
   CHECK_ERROR( ierr, err_msg, p_err_rstrd )
 
@@ -501,6 +508,11 @@ subroutine write_checkpoint_current( this, restart_handle )
 
   restart_io_wr( this%pf(1)%dx_, restart_handle, ierr )
   CHECK_ERROR( ierr, err_msg, p_err_rstrd )
+
+  if ( associated(this%diag%reports) ) then
+    restart_io_wr( this%pf(1)%buffer, restart_handle, ierr )
+    CHECK_ERROR( ierr, err_msg, p_err_rstrd )
+  endif
 
 end subroutine write_checkpoint_current
 
@@ -533,7 +545,7 @@ subroutine read_checkpoint_current( this, no_co, restart_handle )
   CHECK_ERROR( ierr, err_msg, p_err_rstrd )
 
   ! check if restart file is compatible
-  if ( rst_id /= p_current_rst_id) then
+  if ( rst_id /= p_current_rst_id .and. rst_id /= p_current_data_rst_id ) then
     ERROR('Corrupted restart file, or restart file ')
     ERROR('from incompatible binary (electric current)')
     call abort_program(p_err_rstrd)
@@ -569,6 +581,16 @@ subroutine read_checkpoint_current( this, no_co, restart_handle )
     !$omp end critical
   enddo
   !$omp end parallel do
+
+  if ( rst_id == p_current_data_rst_id ) then
+    restart_io_rd( this%pf(1)%buffer, restart_handle, ierr )
+    CHECK_ERROR( ierr, err_msg, p_err_rstrd )
+  else
+    ! Legacy files contain only the grid description. Never report
+    ! uninitialized memory as a physical measurement.
+    this%missing_current_step = this%n_current_jay
+    call this%pf(1)%zero()
+  endif
 
 end subroutine read_checkpoint_current
 !---------------------------------------------------
@@ -803,6 +825,10 @@ subroutine report_current( this, space, grid, no_co, tstep, t )
 
     if ( if_report( rep, tstep ) ) then
 
+      if ( this%n_current_jay == this%missing_current_step ) then
+        if ( root(no_co) ) print *, "Skipping current report. The checkpoint has no current data."
+        exit
+      endif
       call this%fill_data( tstep )
       
       select case ( rep%quant )

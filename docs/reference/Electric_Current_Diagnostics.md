@@ -11,6 +11,16 @@ sidebar:
 
 This section configures the electric current diagnostic settings, used for reporting the total simulation current -- the sum of currents from all species.
 
+OSIRIS reports the total current from the previous particle update. At step zero, no update has occurred. The initial report contains zeros.
+
+If you request current reports, each checkpoint includes the three current components, including guard cells.
+Use the updated program to read these checkpoints. Older programs cannot read the new current record.
+Without current reports, the checkpoint keeps the previous format.
+
+OSIRIS can read older checkpoints. They do not contain the previous current.
+If a current report is due at the first step after restart, OSIRIS prints a warning and skips that report.
+The next particle update supplies the current for later reports.
+
 The current for individual species can separately be output as reports in the [`diag_species`](Species_Diagnostics.md) namelist. There are two other subtle differences between the individual current diagnostics and the total current diagnostic: 1) diagnostics for the total current include optionally-applied current smoothing and solver-dependent current corrections (see [`emf_solver`](Electro-Magnetic_Field_Solver.md)), while these are absent for the individual species diagnostics; and 2) currents for individual species are not deposited using the same current discretization scheme as the total current. For these reasons, diagnostics for the current of individual species output by `diag_species` do not exactly add to the total current output by `diag_current`; however, for almost all problems, the individual species currents are perfectly valid for analysis.
 
 This section is optional; if not present, the code will not do any electrical current diagnostics. It accepts the following parameters:

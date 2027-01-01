@@ -49,7 +49,15 @@ An unchanged build reuses compiled files.
 
 The tests run 1D, 2D and 3D examples with one process and one thread.
 They check field energy in a uniform vacuum and the exit codes for valid and invalid inputs.
-GitHub Actions runs the Linux configuration on pushes and pull requests.
+After `make test`, run `python3 tests/parallel.py` with `mpiexec` on your path.
+This check needs two MPI processes and up to two OpenMP threads per process.
+It compares 65 energy records from a 1D wave and 50 grids from a 3D electron cloud.
+The maximum absolute difference is `2e-6` in simulation units.
+The 3D test also stops after step 2, resumes from a checkpoint, and compares the
+results through step 4 with an uninterrupted run. Each restart uses the same
+number of processes and threads as the first part of the run.
+
+GitHub Actions runs both test scripts on Linux on pushes and pull requests.
 
 ## Custom installations
 

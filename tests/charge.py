@@ -5,12 +5,13 @@ import struct
 
 
 def read_grid(path, shape=None):
-    """Read a single chunk of floating-point data from a serial ZDF1 file."""
+    """Read a ZDF1 grid split only along its last (slowest) axis."""
     data = path.read_bytes()
     if data[:4] != b"ZDF1":
         raise ValueError(f"Invalid ZDF signature in {path}")
     offset = 4
-    grid = values = None
+    grid = None
+    slabs = {}
     while offset < len(data):
         # Record names are padded to a multiple of four bytes.
         kind, size = struct.unpack_from("<II", data, offset)
@@ -28,20 +29,36 @@ def read_grid(path, shape=None):
             counts = struct.unpack("<" + "Q" * dimensions, body[12:])
             if not all(counts) or (shape and counts != shape):
                 raise ValueError(f"Unexpected grid size in {path}")
-            n = 1
-            for count in counts:
-                n *= count
+            slabs.clear()
         elif kind == 0x120000:  # Dataset ID, count, start and stride.
-            if grid is None or values is not None:
+            if grid is None:
                 raise ValueError(f"Unexpected chunk in {path}")
             header = struct.Struct("<I" + "QQQ" * dimensions)
-            expected = (grid,) + counts + (0,) * dimensions + (1,) * dimensions
-            if header.unpack_from(body) != expected:
-                raise ValueError(f"Expected one complete grid in {path}")
+            fields = header.unpack_from(body)
+            depth = fields[dimensions]
+            start = fields[2 * dimensions]
+            expected = ((grid,) + counts[:-1] + (depth,) + (0,) * (dimensions - 1)
+                        + (start,) + (1,) * dimensions)
+            if (fields != expected or not depth or start + depth > counts[-1]
+                    or start in slabs):
+                raise ValueError(f"Invalid slab in {path}")
             fmt = "f" if dtype == 9 else "d"
-            values = struct.unpack(f"<{n}{fmt}", body[header.size:])
-        elif kind == 0x130000 and values is not None:
-            return values
+            n = depth
+            for count in counts[:-1]:
+                n *= count
+            slabs[start] = (depth, struct.unpack(f"<{n}{fmt}", body[header.size:]))
+        elif kind == 0x130000 and slabs:
+            if len(slabs) == 1 and 0 in slabs and slabs[0][0] == counts[-1]:
+                return slabs[0][1]
+            values = []
+            next_start = 0
+            for start, (depth, block) in sorted(slabs.items()):
+                if start != next_start:
+                    raise ValueError(f"Gap or overlap in {path}")
+                values.extend(block)
+                next_start += depth
+            if next_start == counts[-1]:
+                return tuple(values)
     raise ValueError(f"Missing or incomplete dataset in {path}")
 
 

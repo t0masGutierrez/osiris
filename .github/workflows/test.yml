@@ -24,3 +24,5 @@ jobs:
           ./configure -s linux.gnu -d 1
           make check-deps
           make test
+      - name: Compare results across processes, threads and restarts
+        run: python3 tests/parallel.py
