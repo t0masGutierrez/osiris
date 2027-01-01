@@ -68,8 +68,10 @@ parameter. `swfj(i,j,k)` with `i = {1,..,3}`, `j = {1, ..., order(x_dim)}`, and 
 in the smoothing pass j, for direction k. It is not necessary to
 normalize the stencil coefficients; the code will do so automatically.
 
+Each custom filter pass must have finite weights with a nonzero sum.
+
 **laserkdx_omega0, laserkdx_dir** control the *laserkdx filter*.
-**laserkdx_omega0** sets the laser frequency used in this smooth type.
+**laserkdx_omega0** sets the laser frequency. It must be finite and positive.
 This is the frequency that will not be attenuated by the smoothing.
 **laserkdx_dir** sets the direction in which to do the filtering.
 

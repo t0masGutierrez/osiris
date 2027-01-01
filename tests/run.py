@@ -310,6 +310,29 @@ class OsirisTests(unittest.TestCase):
                 self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
                               message, expect_success=False)
 
+    def test_smoothing_input_limits(self):
+        deck = (DECKS / "base-1d").read_text()
+        self.assertIn('type="5pass"', deck)
+        digital = 'type="digital", order=2, digital_A=40.0, digital_fc='
+        cases = [(digital + value, "Invalid digital filter parameters")
+                 for value in ("0.0", "1.0", "-0.1", "NaN", "Infinity")]
+        cases.extend([
+            ('type="laserkdx", laserkdx_omega0=NaN', "Invalid laserkdx_omega0"),
+            (digital.replace("40.0", "NaN") + "0.25", "Invalid digital filter parameters"),
+            ('type="custom", order=1, swfj(:,1,1)=1.,-2.,1.', "Invalid custom filter"),
+            ('type="custom", order=1, swfj(:,1,1)=1.,NaN,1.', "Invalid custom filter"),
+        ])
+        for settings, message in cases:
+            with self.subTest(settings=settings):
+                (self.directory / "invalid").write_text(deck.replace('type="5pass"', settings))
+                self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "invalid"],
+                              message, expect_success=False)
+        for settings in (digital + "0.25", 'type="custom", order=1, swfj(:,1,1)=1.,2.,1.'):
+            with self.subTest(settings=settings):
+                (self.directory / "valid").write_text(deck.replace('type="5pass"', settings))
+                self.run_case(BIN / "osiris-1D.e", self.directory, ["valid"],
+                              "Osiris run completed normally")
+
     def test_invalid_physics_inputs(self):
         deck = (DECKS / "base-1d").read_text()
         cases = [
