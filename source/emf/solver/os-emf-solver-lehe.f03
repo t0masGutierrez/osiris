@@ -319,7 +319,17 @@ subroutine test_stability_lehe( this, dt, dx )
 
     real(p_double) :: cour
     
+    ! For a vacuum mode let u_i = sin(k_i dx_i / 2)^2, u = u_1,
+    ! r = dt/dx_1 and T = sum over i>1 of (dt/dx_i)^2 u_i.
+    ! The two curls give sin(omega dt / 2)^2 =
+    !   (1-u) T + u [(1-u) r^2 + u sin(pi r / 2)^2].
+    ! The sine uses dt/2 because each magnetic update takes a half step.
+    ! For r <= 1 the bracket is at most one. Thus T <= 1 suffices,
+    ! and is necessary at u = 0 with all transverse u_i = 1.
     cour = dx(1)
+    if ( p_x_dim > 1 ) then
+        cour = min( cour, 1.0_p_double / sqrt(sum(1.0_p_double / dx(2:p_x_dim)**2)) )
+    endif
 
     if (dt > cour) then
         if ( mpi_node() == 0 ) then

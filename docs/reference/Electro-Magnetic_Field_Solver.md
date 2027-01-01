@@ -90,7 +90,17 @@ This solver type is selected by setting `solver` to *"ndfx"* in the [el_mag_fld]
 
 ## Lehe solver
 
-This solver type is selected by setting `solver` to *"lehe"* in the [el_mag_fld](Electro-Magnetic_Field.md) portion of the input deck.  It is implemented as described in Ref. \[6\] and aims to reduce spurious Cherenkov radiation and corresponding emittance growth in accelerated beams.  Note: the time step condition is changed to `dt \< dx1`.  It does not accept any additional parameters.
+This solver type is selected by setting `solver` to *"lehe"* in the [el_mag_fld](Electro-Magnetic_Field.md) portion of the input deck.  It is implemented as described in Ref. \[6\] and aims to reduce spurious Cherenkov radiation and corresponding emittance growth in accelerated beams.
+
+The time step must satisfy both limits in normalized units.
+
+- In 2D, use `dt <= dx1` and `dt <= dx2`.
+- In 3D, use `dt <= dx1` and `(dt/dx2)^2 + (dt/dx3)^2 <= 1`.
+
+For a 3D grid with equal cell widths of 0.25, the maximum time step is
+about 0.17678. A step of 0.2 exceeds the transverse limit. Leave a margin
+below the limit when choosing a time step. These checks apply to the
+vacuum field update. Particle motion can require a smaller step.
 
 ## References
 
