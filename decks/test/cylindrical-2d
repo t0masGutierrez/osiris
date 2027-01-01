@@ -1,0 +1,52 @@
+simulation
+{
+  file_format = "zdf",
+}
+node_conf
+{
+  node_number(1:2) = 1, 1,
+  if_periodic(1:2) = .true., .false.,
+}
+grid
+{
+  nx_p(1:2) = 32, 32,
+  coordinates = "cylindrical",
+}
+time_step
+{
+  dt = 0.01,
+  ndump = 1,
+}
+space
+{
+  xmin(1:2) = 0, 0,
+  xmax(1:2) = 8, 4,
+}
+time
+{
+  tmin = 0,
+  tmax = 0.01,
+}
+el_mag_fld
+{
+  init_e0(1) = 2,
+  init_b0(1) = 1,
+  type_init_e(2) = "math func",
+  init_e_mfunc(2) = "x2",
+  type_init_b(2) = "math func",
+  init_b_mfunc(2) = "x2",
+}
+emf_bound
+{
+  type(1:2,2) = "axial", "open",
+}
+diag_emf
+{
+  ndump_fac_ene_int = 1,
+  ndump_fac = 1,
+  reports = "div_e", "div_b", "e2", "b2",
+}
+particles
+{
+  num_species = 0,
+}

@@ -46,8 +46,12 @@ subroutine report_energy_emf( this, no_co, tstep, t )
      call this%fill_data( tstep )
 
      ! get local e and b field integrals
-     call total( this%b, temp_int, pow = 2 )
-     call total( this%e, temp_int(p_f_dim+1:), pow = 2 )
+     if (this%coordinates == p_cylindrical_b) then
+       call cylindrical_sums()
+     else
+       call total( this%b, temp_int, pow = 2 )
+       call total( this%e, temp_int(p_f_dim+1:), pow = 2 )
+     endif
 
      ! sum up results from all nodes
      call reduce_array( no_co, temp_int, operation = p_sum)
@@ -89,6 +93,31 @@ subroutine report_energy_emf( this, no_co, tstep, t )
 
   call end_event( diag_emf_ev )
 
+contains
+
+  subroutine cylindrical_sums()
+    ! Integrate r*F**2 per radian. The common dz*dr/2 is applied after reduction.
+    ! Each rank owns rings starting at its B1 nodes, including the last ring
+    ! whose right endpoint is in the upper guard cell.
+    integer :: i, j
+    real(p_double) :: r, dr
+    real(p_double), dimension(6) :: left, right, middle
+
+    dr = this%e%dx_(2)
+    temp_int = 0.0_p_double
+    do j = 1, this%e%nx_(2)
+      r = (this%gix_pos(2) + j - 2) * dr
+      do i = 1, this%e%nx_(1)
+        ! B1, B3 and E2 lie at ring edges. B2, E1 and E3 lie at midpoints.
+        left = real((/this%b%f2(:,i,j), this%e%f2(:,i,j)/), p_double)
+        right = real((/this%b%f2(:,i,j+1), this%e%f2(:,i,j+1)/), p_double)
+        middle = (r + 0.5_p_double*dr) * right**2
+        temp_int = temp_int + merge(0.5_p_double*(r*left**2 + (r+dr)*right**2), &
+                       middle, (/.true.,.false.,.true.,.false.,.true.,.false./))
+      enddo
+    enddo
+  end subroutine cylindrical_sums
+
 end subroutine report_energy_emf
 !-----------------------------------------------------------------------------------------
 
@@ -98,6 +127,7 @@ end subroutine report_energy_emf
 subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv_msg )
 !-----------------------------------------------------------------------------------------
 
+  use m_parameters, only: p_cylindrical_b
   use m_system
   use m_emf_define
   use m_space
@@ -241,7 +271,11 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
          case ( p_div_e )
            ! calculate electric field divergence
            call vdf_a % new( this%e, f_dim = 1 )
-           call div( this%e, vdf_a )
+           if (this%coordinates == p_cylindrical_b) then
+             call div_cyl( this%e, vdf_a, this%gix_pos(2), .false. )
+           else
+             call div( this%e, vdf_a )
+           endif
            ! report it
 
            call report_vdf( rep, vdf_a, 1, g_space, grid, no_co, tstep, t )
@@ -251,7 +285,11 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
          case ( p_div_b )
            ! calculate magnetic field divergence
            call vdf_a % new( this%b, f_dim = 1 )
-           call div( this%b, vdf_a, 1 )
+           if (this%coordinates == p_cylindrical_b) then
+             call div_cyl( this%b, vdf_a, this%gix_pos(2), .true. )
+           else
+             call div( this%b, vdf_a, 1 )
+           endif
            ! report it
 
            call report_vdf( rep, vdf_a, 1, g_space, grid, no_co, tstep, t )

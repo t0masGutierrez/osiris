@@ -49,6 +49,19 @@ section to determine the number of iterations between each diagnostic
 dump. If set to 0 the writing of this diagnostic information is
 disabled.
 
+For cylindrical grids, `HIST/fld_ene` gives the energy per radian.
+Multiply by $2\pi$ for a full cylinder. The integral for each field
+component $F$ is $\frac{1}{2}\int F^2 r\,dr\,dz$ from the axis to
+`xmax(2)`. The radial integral uses the trapezoidal rule for B1, B3 and
+E2 and the midpoint rule for B2, E1 and E3. The last ring includes
+values from the upper guard cell.
+
+The cylindrical solver puts B1 on the axis for all interpolation orders.
+Initial and external field functions now use this same radial grid for
+quadratic and quartic interpolation. Remove any half-cell correction you
+added to compensate for the old shift. The magnetic divergence on the
+axis uses the limit $4 B_2(\Delta r/2)/\Delta r$ for its radial term.
+
 **ndump_fac_charge_cons** specifies the frequency at which to calculate
 the error in charge conservation i.e. $F = \nabla \cdot \bf{E} - \rho$.
 This value is multiplied by the *ndump* value specified in the time_step

@@ -254,6 +254,11 @@ class OsirisTests(unittest.TestCase):
                 self.assertAlmostEqual(a / b, 4, delta=0.1)
                 self.assertLess(abs(c), 0.0001)
 
+    def test_cylindrical_fields(self):
+        from cylindrical import check_cylindrical
+
+        check_cylindrical(self, BIN / "osiris-2D.e", DECKS / "cylindrical-2d")
+
     def test_valid_input(self):
         (self.directory / "input").write_bytes((DECKS / "base-1d").read_bytes())
         self.run_case(BIN / "osiris-1D.e", self.directory, ["-t", "input"],
