@@ -22,3 +22,8 @@ def check_cylindrical(case, exe, deck):
             for name, shift in (("e2", 0), ("b2", -0.5)):
                 for i, value in enumerate(field(name)):
                     case.assertEqual(value, (i // 32 + shift) / 8)
+
+            # (1/r) d(r*r)/dr = 2, including the limit on axis.
+            for name in ("div_e", "div_b"):
+                for value in field(name):
+                    case.assertAlmostEqual(value, 2.0, places=6)

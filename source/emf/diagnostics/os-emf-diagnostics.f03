@@ -98,6 +98,7 @@ end subroutine report_energy_emf
 subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv_msg )
 !-----------------------------------------------------------------------------------------
 
+  use m_parameters, only: p_cylindrical_b
   use m_system
   use m_emf_define
   use m_space
@@ -241,7 +242,11 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
          case ( p_div_e )
            ! calculate electric field divergence
            call vdf_a % new( this%e, f_dim = 1 )
-           call div( this%e, vdf_a )
+           if (this%coordinates == p_cylindrical_b) then
+             call div_cyl( this%e, vdf_a, this%gix_pos(2), .false. )
+           else
+             call div( this%e, vdf_a )
+           endif
            ! report it
 
            call report_vdf( rep, vdf_a, 1, g_space, grid, no_co, tstep, t )
@@ -251,7 +256,11 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
          case ( p_div_b )
            ! calculate magnetic field divergence
            call vdf_a % new( this%b, f_dim = 1 )
-           call div( this%b, vdf_a, 1 )
+           if (this%coordinates == p_cylindrical_b) then
+             call div_cyl( this%b, vdf_a, this%gix_pos(2), .true. )
+           else
+             call div( this%b, vdf_a, 1 )
+           endif
            ! report it
 
            call report_vdf( rep, vdf_a, 1, g_space, grid, no_co, tstep, t )
