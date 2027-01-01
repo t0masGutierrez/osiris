@@ -77,6 +77,9 @@ The tests use normalized units. The 1D cases below have periodic boundaries.
   is 1e-8 to keep the electric field from their current small. The test
   compares both transverse velocity components with the relativistic Boris
   rotation at 16 times. Reversing the field must reverse the rotation.
+  A separate check measures the angular frequency at time 2. For time steps
+  of 1/16, 1/32 and 1/64, each reduction must decrease the error relative
+  to the physical frequency of 1 by a factor of 3.8 to 4.2.
   This tests velocity, not the position of individual particles.
 - `charge-1d` moves an electron cloud across the boundary.
   The test checks the total charge and the local continuity equation in all

@@ -143,6 +143,31 @@ class OsirisTests(unittest.TestCase):
                             self.assertAlmostEqual(-value / density, expected, delta=2e-5,
                                                    msg=f"{name}, step {step}, cell {i}")
 
+    def test_gyro_frequency_convergence(self):
+        # The physical angular frequency is B1/gamma = 5/5 = 1.
+        # Measure the angle at t = 2, before it reaches pi.
+        deck = (DECKS / "gyro-1d").read_text()
+        errors = []
+        for steps in (32, 64, 128):
+            directory = self.directory / str(steps)
+            directory.mkdir()
+            case = deck.replace("dt = 0.03125", f"dt = {2 / steps}")
+            case = case.replace("ndump = 16", f"ndump = {steps}")
+            case = case.replace("tmax = 8.0", "tmax = 2.0")
+            (directory / "os-stdin").write_text(case)
+            self.run_case(BIN / "osiris-1D.e", directory, [],
+                          "Osiris run completed normally")
+            # The electron charge reverses both current components.
+            components = []
+            for name in ("j2", "j3"):
+                path = directory / "MS/FLD" / name / f"{name}-000001.zdf"
+                components.append(-sum(read_grid(path, (16,))))
+            omega = math.atan2(components[1], components[0]) / 2
+            errors.append(abs(omega - 1))
+        self.assertLess(errors[-1], 2.5e-5)
+        for coarse, fine in zip(errors, errors[1:]):
+            self.assertAlmostEqual(coarse, 4 * fine, delta=0.2 * fine)
+
     def test_charge_conservation(self):
         check_charge(self)
 
