@@ -329,6 +329,10 @@ subroutine read_nml_smooth( this, input_file, nml_name )
           this%order(i) = order(i)
        case( 'compensated' )
           this%type(i)  = p_compensated
+          if ( order(i) > p_order_max ) then
+            print *, "Compensated smoothing order must be <= ", p_order_max
+            call abort_program( p_err_invalid )
+          endif
           if ( order(i) < 2 ) then
             this%order(i) = 2
           else

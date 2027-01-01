@@ -344,6 +344,13 @@ class OsirisTests(unittest.TestCase):
                 self.run_case(BIN / "osiris-3D.e", self.directory, ["-t", "invalid"],
                               message, expect_success=False)
 
+    def test_compensated_order_limit(self):
+        source = (DECKS / "charge-3d").read_text()
+        smooth = 'smooth { type(3) = "compensated", order(3) = 16, }\n'
+        (self.directory / "invalid").write_text(source.replace("diag_current", smooth + "diag_current"))
+        self.run_case(BIN / "osiris-3D.e", self.directory, ["-t", "invalid"],
+                      "Compensated smoothing order must be", expect_success=False)
+
     def test_extra_arguments(self):
         self.run_case(BIN / "osiris-1D.e", self.directory, ["first", "second"],
                       "Only one input file may be specified", expect_success=False)
