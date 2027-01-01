@@ -88,6 +88,34 @@ class OsirisTests(unittest.TestCase):
                 expected = [step, step / 8, 4, 0, 0, 0, 16, 0]
                 self.assertEqual([float(x) for x in row.split()], expected)
 
+    def test_cold_plasma_oscillation(self):
+        # For cold electrons and immobile ions, dJ/dt = density * E and
+        # dE/dt = -J. The small field keeps the electron speeds nonrelativistic.
+        deck = (DECKS / "plasma-1d").read_text()
+        amplitude, dt = 1e-4, 1 / 32
+        for density in (1, 4):
+            with self.subTest(density=density):
+                directory = self.directory / str(density)
+                directory.mkdir()
+                case = deck.replace("density = 1.0", f"density = {density}.0")
+                (directory / "os-stdin").write_text(case)
+                self.run_case(BIN / "osiris-1D.e", directory, [],
+                              "Osiris run completed normally")
+                # The initial field is at step zero and the initial current
+                # is zero half a step earlier. Solve the leapfrog recurrence.
+                omega = math.sqrt(density)
+                phase = 2 * math.asin(omega * dt / 2)
+                scale = amplitude / math.cos(phase / 2)
+                for sample in range(17):
+                    step = sample * 16
+                    electric = scale * math.cos((step + 0.5) * phase)
+                    current = scale * omega * math.sin(step * phase)
+                    for name, expected in (("e2", electric), ("j2", current)):
+                        path = directory / "MS/FLD" / name / f"{name}-{sample:06d}.zdf"
+                        for i, value in enumerate(read_grid(path, (16,))):
+                            self.assertAlmostEqual(value, expected, delta=amplitude * 2e-5,
+                                                   msg=f"{name}, step {step}, cell {i}")
+
     def test_charge_conservation(self):
         check_charge(self)
 
