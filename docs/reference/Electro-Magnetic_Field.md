@@ -227,8 +227,8 @@ solved. Valid options are:
 - *"ndfx"* - Use a Numerical Dispersion Free (along X1 direction) solver.
   **IMPORTANT:** Time step condition is changed to dt \< dx1, not the
   usual Courant condition used for other solvers \[6\].
-- *"lehe"* - Use the solver developed by R. Lehe. **IMPORTANT:** time step
-  condition is changed to dt \< dx1 \[7\].
+- *"lehe"* - Use the solver developed by R. Lehe [7]. Check both
+  [time step limits](Electro-Magnetic_Field_Solver.md#lehe-solver).
 
 Here's an example of a el_mag_fld section that specifies an external
 magnetic field of 1.0 normalized units along x3.
