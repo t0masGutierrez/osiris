@@ -228,7 +228,8 @@ subroutine init_current( this, grid, gc_min, dx, no_co, if_move, &
     enddo
     !$omp end parallel do
 
-
+    ! Step zero is reported before the first current deposition.
+    call this%pf(1)%zero()
   endif
 
   ! setup data that is not on restart file
