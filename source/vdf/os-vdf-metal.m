@@ -79,13 +79,26 @@ int metal_filter_3d(float *values, const int dims[4], const int widths[3],
         size_t bytes = count * sizeof(float);
         if (bytes > queue.device.maxBufferLength) return fallback("Grid exceeds buffer limit.");
 
-        id<MTLBuffer> src = [queue.device newBufferWithBytes:values length:bytes
-                                                    options:MTLResourceStorageModeShared];
-        id<MTLBuffer> dst = [queue.device newBufferWithLength:bytes
-                                                     options:MTLResourceStorageModeShared];
+        // Keep at most one idle pair. Concurrent callers need exclusive
+        // buffers until the GPU has finished and the result has been copied.
+        static id<MTLBuffer> cachedInput, cachedOutput;
+        id<MTLBuffer> src = nil, dst = nil;
+        @synchronized (queue) {
+            if (cachedInput.length >= bytes) {
+                src = cachedInput;
+                dst = cachedOutput;
+            }
+            cachedInput = nil;
+            cachedOutput = nil;
+        }
+        if (!src) {
+            src = [queue.device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+            dst = [queue.device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+        }
         id<MTLCommandBuffer> commands = [queue commandBuffer];
         if (!src || !dst || !commands) return fallback("Could not allocate Metal buffers.");
 
+        memcpy(src.contents, values, bytes);
         uint32_t stride = dims[0];
         for (int axis = 0; axis < 3; ++axis) {
             int r = widths[axis];
@@ -117,6 +130,10 @@ int metal_filter_3d(float *values, const int dims[4], const int widths[3],
             return fallback(commands.error.localizedDescription.UTF8String ?: "GPU command failed.");
 
         memcpy(values, src.contents, bytes);
+        @synchronized (queue) {
+            cachedInput = src;
+            cachedOutput = dst;
+        }
         static dispatch_once_t report;
         dispatch_once(&report, ^{
             fprintf(stderr, "Metal 3D smoothing completed on %s\n", queue.device.name.UTF8String);

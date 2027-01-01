@@ -28,3 +28,14 @@ python3 tests/metal/check.py --deck tests/metal/large-3d --runs 5
 
 The larger case disables field output for timing. The numerical checks
 still use the small grid. Compare total run time as well as smoothing time.
+
+The filter keeps one pair of shared buffers between calls. The pair can
+retain twice the largest grid size in bytes until the process ends.
+Each call waits for completion before it returns data to the CPU.
+To check equal, larger and smaller grids in one process, run these commands.
+
+```sh
+clang -fobjc-arc -O2 -framework Foundation -framework Metal \
+  tests/metal/reuse.c source/vdf/os-vdf-metal.m -o bin/check-reuse
+OSIRIS_METAL=1 bin/check-reuse
+```
