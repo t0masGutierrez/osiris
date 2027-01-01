@@ -572,12 +572,12 @@ subroutine iter_sim( sim )
   DEBUG('Before report emf')
   if ( sim % emf % if_charge_cons( sim%tstep ) ) then
     call update_charge( sim%part, sim%g_space, sim%grid, sim%no_co, sim%bnd%send_vdf, sim%bnd%recv_vdf )
-    ERROR( "Charge conservation diagnostic is temporarily disabled" )
-    call abort_program()
-    ! call update_charge_cons( sim%emf, sim%part%charge%current, sim%bnd%send_vdf, sim%bnd%recv_vdf )
+    call sim%emf%report( sim%g_space, sim%grid, sim%no_co, sim%tstep, t(sim%time), &
+                         sim%bnd%send_vdf, sim%bnd%recv_vdf, sim%part%charge%current )
+  else
+    call sim%emf%report( sim%g_space, sim%grid, sim%no_co, sim%tstep, t(sim%time), &
+                         sim%bnd%send_vdf, sim%bnd%recv_vdf )
   endif
-
-  call sim % emf % report( sim%g_space, sim%grid,  sim%no_co, sim%tstep, t(sim%time), sim%bnd%send_vdf, sim%bnd%recv_vdf )
 
   DEBUG('Before report part')
   call sim % part % report( sim%emf, sim%g_space, sim%grid, sim%no_co, &

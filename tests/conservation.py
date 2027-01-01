@@ -35,6 +35,60 @@ class ConservationTests(unittest.TestCase):
         peaks = re.findall(r"Maximum \|div\(E\) - rho\| =\s*(\S+)", result.stdout)
         return directory / "MS", list(map(float, peaks))
 
+    def test_charge_report(self):
+        for dim, shape in [(1, (32,)), (3, (12, 14, 16))]:
+            with self.subTest(dim=dim):
+                deck = (DECKS / f"charge-{dim}d").read_text()
+                report = 'diag_emf\n{\n  ndump_fac = 1, ndump_fac_charge_cons = 2,\n'
+                report += '  reports = "chargecons", "div_e",\n}\n'
+                if dim == 1:
+                    deck = deck.replace("\nparticles", "\n" + report + "particles")
+                else:
+                    deck = deck[:deck.index("diag_emf")] + report + deck[deck.index("particles"):]
+                output, peaks = self.simulate(deck, dim)
+                files = sorted((output / "CHARGECONS/chargecons").glob("*.zdf"))
+                steps = range(0, 9 if dim == 1 else 5, 2)
+                self.assertEqual(len(files), len(steps))
+                self.assertEqual(len(peaks), len(steps))
+                for step, path, peak in zip(steps, files, peaks):
+                    self.assertEqual(path.name, f"chargecons-{step:06d}.zdf")
+                    rho = read_grid(output / f"DENSITY/electrons/charge/charge-electrons-{step:06d}.zdf", shape)
+                    div = read_grid(output / f"FLD/div_e/div_e-{step:06d}.zdf", shape)
+                    residual = read_grid(path, shape)
+                    self.assertGreater(peak, 0.1)
+                    self.assertAlmostEqual(peak, max(map(abs, residual)), delta=2e-6)
+                    for actual, field, charge in zip(residual, div, rho):
+                        self.assertAlmostEqual(actual, field - charge, delta=2e-6)
+
+    def test_cylindrical_charge(self):
+        deck = (DECKS / "charge-rz").read_text()
+        output, peaks = self.simulate(deck, dim=2)
+        self.assertEqual(len(peaks), 3)
+        for step, peak in enumerate(peaks):
+            rho = read_grid(output / f"DENSITY/electrons/charge/charge-electrons-{step:06d}.zdf",
+                            (32, 32))
+            residual = read_grid(output / f"CHARGECONS/chargecons/chargecons-{step:06d}.zdf",
+                                 (32, 32))
+            self.assertGreater(peak, 0.5)
+            for actual, charge in zip(residual, rho):
+                self.assertAlmostEqual(actual, -charge, delta=2e-6)
+
+        # In vacuum E_r = r has divergence 2, including next to the axis.
+        vacuum = deck[:deck.index("\nspecies\n")].replace("num_species = 1", "num_species = 0")
+        vacuum = vacuum.replace("el_mag_fld\n{", 'el_mag_fld\n{\n  type_init_e(2) = "math func",'
+                                '\n  init_e_mfunc(2) = "x2",')
+        output, _ = self.simulate(vacuum, dim=2)
+        residual = read_grid(output / "CHARGECONS/chargecons/chargecons-000000.zdf", (32, 32))
+        for value in residual:
+            self.assertAlmostEqual(value, 2.0, delta=2e-6)
+
+    def test_stdout_only(self):
+        deck = (DECKS / "uniform-1d").read_text()
+        deck = deck.replace("ndump_fac_ene_int = 1", "ndump_fac_charge_cons = 2")
+        output, peaks = self.simulate(deck)
+        self.assertEqual(peaks, [0.0] * 3)
+        self.assertFalse((output / "CHARGECONS").exists())
+
     def test_threaded_current(self):
         deck = (DECKS / "charge-1d").read_text()
         deck = deck.replace("tmax = 1.0", "tmax = 0.125")

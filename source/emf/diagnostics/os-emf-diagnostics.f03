@@ -95,13 +95,15 @@ end subroutine report_energy_emf
 !-----------------------------------------------------------------------------------------
 !       report on electro-magnetic field - diagnostic
 !-----------------------------------------------------------------------------------------
-subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv_msg )
+subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv_msg, rho )
 !-----------------------------------------------------------------------------------------
 
+  use m_parameters, only: p_cylindrical_b
   use m_system
   use m_emf_define
   use m_space
   use m_grid_define
+  use m_parameters, only: p_k_fld
   use m_node_conf
   use m_time_step
 
@@ -128,17 +130,33 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
   type( t_time_step ), intent(in) :: tstep
   real(p_double),      intent(in) :: t
   type(t_vdf_msg), dimension(2), intent(inout) :: send_msg, recv_msg
+  type(t_vdf), intent(in), optional :: rho
 
   type( t_vdf_report ), pointer :: rep
   integer :: i
 
   ! temporary vdf object for diagnostics
-  type( t_vdf ) :: vdf_a
+  type( t_vdf ) :: vdf_a, residual
+  real(p_k_fld) :: peak(1)
 
   type( t_vdf ), pointer :: psi => null()
 
   ! executable statements
   call begin_event( diag_emf_ev )
+
+  if ( present(rho) ) then
+    call this%fill_data( tstep )
+    ! The charge and field grids can have different guard widths.
+    call residual%new( rho, zero = .true. )
+    if ( this%coordinates == p_cylindrical_b ) then
+      call div_cyl( this%e, residual, this%gix_pos(2), .false. )
+    else
+      call div( this%e, residual )
+    endif
+    call sub( residual, rho )
+    peak = maxval_abs( residual, no_co )
+    if ( root(no_co) ) print '(A,ES24.16E3)', 'Maximum |div(E) - rho| = ', peak(1)
+  endif
 
   rep => this%diag%reports
   do
@@ -259,10 +277,7 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
            call vdf_a%cleanup()
 
          case ( p_charge_cons )
-           ! print *, 'Reporting charge conservation '
-            ! call report_vdf( rep, this%f, 1, g_space, grid, no_co, tstep, t )
-          ERROR("Charge conservation diagnostic temporarily disabled")
-          call abort_program()
+           call report_vdf( rep, residual, 1, g_space, grid, no_co, tstep, t )
 
          case ( p_psi )
            ! calculate psi diagnostic
@@ -301,6 +316,7 @@ subroutine report_diag_emf( this, g_space, grid, no_co, tstep, t, send_msg, recv
   ! (*debug*) - Report PML boundary data. Only works in serial runs
   ! call report( this%bnd_con%vpml_all, g_space, grid, no_co, tstep, t, this%e%dx )
 
+  if ( present(rho) ) call residual%cleanup()
   call end_event( diag_emf_ev )
 
 end subroutine report_diag_emf

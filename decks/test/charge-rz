@@ -1,0 +1,75 @@
+! A stationary electron cloud on the cylindrical axis with zero initial fields.
+simulation
+{
+  file_format = "zdf",
+}
+node_conf
+{
+  node_number(1:2) = 1, 1,
+  if_periodic(1:2) = .true., .false.,
+}
+grid
+{
+  nx_p(1:2) = 32, 32,
+  coordinates = "cylindrical",
+}
+time_step
+{
+  dt = 0.01,
+  ndump = 1,
+}
+space
+{
+  xmin(1:2) = 0, 0,
+  xmax(1:2) = 8, 4,
+}
+time
+{
+  tmin = 0,
+  tmax = 0.02,
+}
+el_mag_fld
+{
+}
+emf_bound
+{
+  type(1:2,2) = "axial", "open",
+}
+diag_emf
+{
+  ndump_fac_charge_cons = 1,
+  reports = "chargecons",
+}
+particles
+{
+  interpolation = "linear",
+  num_species = 1,
+}
+species
+{
+  name = "electrons",
+  rqm = -1.0,
+  num_par_x(1:2) = 2, 2,
+  num_par_max = 8192,
+}
+udist
+{
+  uth(1:3) = 0, 0, 0,
+}
+profile
+{
+  num_x = 3,
+  fx(1:3,1) = 1, 1, 1,
+   x(1:3,1) = 0, 4, 8,
+  fx(1:3,2) = 1, 1, 0,
+   x(1:3,2) = 0, 1, 2,
+}
+spe_bound
+{
+  type(1:2,2) = "axial", "open",
+}
+diag_species
+{
+  ndump_fac = 1,
+  reports = "charge",
+}

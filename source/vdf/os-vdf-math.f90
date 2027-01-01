@@ -74,7 +74,7 @@ interface maxval_abs
 end interface
 
 public :: add, sub, add_pow, mult, pow, sqrt_vdf, total, reduce
-public :: transpose_obj, div, maxval_abs, mult_fc1, divis
+public :: transpose_obj, div, div_cyl, maxval_abs, mult_fc1, divis
 
 contains
 
@@ -1000,6 +1000,37 @@ function maxval_abs_global( this, no_co )
 
 end function maxval_abs_global
 !-------------------------------------------------------------------------------
+
+!-------------------------------------------------------------------------------
+! Axisymmetric Yee divergence. Radii are in units of dr.
+! The electric result is at half radii and the magnetic result at integer radii.
+subroutine div_cyl( field, result, first_r, magnetic )
+  implicit none
+  type(t_vdf), intent(in) :: field
+  type(t_vdf), intent(inout) :: result
+  integer, intent(in) :: first_r
+  logical, intent(in) :: magnetic
+  integer :: i, j, k, o
+  real(p_double) :: r, radial, dz, dr
+
+  dz = field%dx_(1)
+  dr = field%dx_(2)
+  o = merge(1, 0, magnetic)
+  do j = 1, field%nx_(2)
+    k = first_r + j - 2
+    r = k - 0.5_p_double * (1-o)
+    do i = 1, field%nx_(1)
+      if (magnetic .and. k == 0) then
+        ! Flux through the cylinder of radius dr/2 divided by its volume.
+        radial = 4.0_p_double * field%f2(2,i,j+1)
+      else
+        radial = ((r+0.5_p_double)*field%f2(2,i,j+o) - &
+                  (r-0.5_p_double)*field%f2(2,i,j+o-1)) / r
+      endif
+      result%f2(1,i,j) = (field%f2(1,i+o,j)-field%f2(1,i+o-1,j))/dz + radial/dr
+    enddo
+  enddo
+end subroutine div_cyl
 
 !-------------------------------------------------------------------------------
 ! calculate the divergence of a vector field. Note that this routine assumes

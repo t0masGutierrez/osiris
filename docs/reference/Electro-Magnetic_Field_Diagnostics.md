@@ -50,12 +50,22 @@ dump. If set to 0 the writing of this diagnostic information is
 disabled.
 
 **ndump_fac_charge_cons** specifies the frequency at which to calculate
-the error in charge conservation i.e. $F = \nabla \cdot \bf{E} - \rho$.
-This value is multiplied by the *ndump* value specified in the time_step
-section to determine the number of iterations between each calculation.
-When calculated the maximum absolute error is reported to stdout. To
-save the spatially resolved F the user must choose the "chargecons"
-report below.
+the Gauss law residual.
+OSIRIS multiplies this value by *ndump* in the time_step section.
+Zero disables the check. On each selected step, OSIRIS prints the
+maximum absolute value of $F = \nabla \cdot \mathbf{E} - \rho$ over
+the physical cells on all processes. Here $\rho$ is the total deposited
+particle charge density. The divergence uses the staggered electric
+field and includes the radial term in cylindrical coordinates.
+
+Add `"chargecons"` to **reports** to save the signed values in
+`MS/CHARGECONS/chargecons`. This report uses **ndump_fac_charge_cons**
+even if **ndump_fac** is zero. It does not support time averaging.
+
+A nonzero initial residual can persist when charge is conserved. For
+example, a charged cloud with no initial electric field has $F=-\rho$.
+The separate continuity check in `tests/charge.py` compares the change
+in charge density with the divergence of the current.
 
 **n_tavg** specifies the number of time steps to be used when
 calculating the time averaged diagnostics. The frequency of these

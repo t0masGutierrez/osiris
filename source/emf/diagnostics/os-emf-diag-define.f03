@@ -143,6 +143,7 @@ subroutine init_diag_emf( this, no_ext_fld, part_fld_alloc, interpolation )
   integer, intent(in) :: interpolation
 
   type(t_vdf_report), pointer :: report
+  type(t_vdf_report_item), pointer :: item
   integer, parameter :: izero = ichar('0')
   real(p_double) :: interp_offset
 
@@ -280,6 +281,15 @@ SCR_ROOT('(*warning*) External field diagnostic requested, but external fields n
         report%basePath  = trim(path_mass) // 'CHARGECONS' // p_dir_sep
         report%prec      = 8
         report%ndump     = this%ndump_fac_charge_cons
+        ! This report has its own schedule and uses instantaneous charge.
+        item => report%list
+        do while ( associated(item) )
+          if ( item%tavg ) then
+            ERROR("Time averaging is not available for chargecons")
+            call abort_program( p_err_invalid )
+          endif
+          item => item%next
+        enddo
 
       case ( p_psi )
         report%label     = '\Psi_x'
