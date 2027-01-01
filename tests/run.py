@@ -89,6 +89,86 @@ class OsirisTests(unittest.TestCase):
                 expected = [step, step / 8, 4, 0, 0, 0, 16, 0]
                 self.assertEqual([float(x) for x in row.split()], expected)
 
+    def test_cold_plasma_oscillation(self):
+        # For cold electrons and immobile ions, dJ/dt = density * E and
+        # dE/dt = -J. The small field keeps the electron speeds nonrelativistic.
+        deck = (DECKS / "plasma-1d").read_text()
+        amplitude, dt = 1e-4, 1 / 32
+        for density in (1, 4):
+            with self.subTest(density=density):
+                directory = self.directory / str(density)
+                directory.mkdir()
+                case = deck.replace("density = 1.0", f"density = {density}.0")
+                (directory / "os-stdin").write_text(case)
+                self.run_case(BIN / "osiris-1D.e", directory, [],
+                              "Osiris run completed normally")
+                # The initial field is at step zero and the initial current
+                # is zero half a step earlier. Solve the leapfrog recurrence.
+                omega = math.sqrt(density)
+                phase = 2 * math.asin(omega * dt / 2)
+                scale = amplitude / math.cos(phase / 2)
+                for sample in range(17):
+                    step = sample * 16
+                    electric = scale * math.cos((step + 0.5) * phase)
+                    current = scale * omega * math.sin(step * phase)
+                    for name, expected in (("e2", electric), ("j2", current)):
+                        path = directory / "MS/FLD" / name / f"{name}-{sample:06d}.zdf"
+                        for i, value in enumerate(read_grid(path, (16,))):
+                            self.assertAlmostEqual(value, expected, delta=amplitude * 2e-5,
+                                                   msg=f"{name}, step {step}, cell {i}")
+
+    def test_relativistic_gyromotion(self):
+        # The electrons have the same momentum. Their transverse current
+        # divided by their charge density gives their signed velocity.
+        deck = (DECKS / "gyro-1d").read_text()
+        density, momentum, dt = 1e-8, math.sqrt(24), 1 / 32
+        gamma = math.sqrt(1 + momentum**2)
+        speed = momentum / gamma
+        for field in (5, -5):
+            with self.subTest(field=field):
+                directory = self.directory / str(field)
+                directory.mkdir()
+                case = deck.replace("init_b0(1) = 5.0", f"init_b0(1) = {field}.0")
+                (directory / "os-stdin").write_text(case)
+                self.run_case(BIN / "osiris-1D.e", directory, [],
+                              "Osiris run completed normally")
+                # The Boris method rotates u2 toward u3 for electrons in
+                # positive B1. Current is first deposited after the first push.
+                phase = 2 * math.atan(field * dt / (2 * gamma))
+                for sample in range(1, 17):
+                    step = sample * 16
+                    for name, component in (("j2", math.cos), ("j3", math.sin)):
+                        expected = speed * component(step * phase)
+                        path = directory / "MS/FLD" / name / f"{name}-{sample:06d}.zdf"
+                        for i, value in enumerate(read_grid(path, (16,))):
+                            self.assertAlmostEqual(-value / density, expected, delta=2e-5,
+                                                   msg=f"{name}, step {step}, cell {i}")
+
+    def test_gyro_frequency_convergence(self):
+        # The physical angular frequency is B1/gamma = 5/5 = 1.
+        # Measure the angle at t = 2, before it reaches pi.
+        deck = (DECKS / "gyro-1d").read_text()
+        errors = []
+        for steps in (32, 64, 128):
+            directory = self.directory / str(steps)
+            directory.mkdir()
+            case = deck.replace("dt = 0.03125", f"dt = {2 / steps}")
+            case = case.replace("ndump = 16", f"ndump = {steps}")
+            case = case.replace("tmax = 8.0", "tmax = 2.0")
+            (directory / "os-stdin").write_text(case)
+            self.run_case(BIN / "osiris-1D.e", directory, [],
+                          "Osiris run completed normally")
+            # The electron charge reverses both current components.
+            components = []
+            for name in ("j2", "j3"):
+                path = directory / "MS/FLD" / name / f"{name}-000001.zdf"
+                components.append(-sum(read_grid(path, (16,))))
+            omega = math.atan2(components[1], components[0]) / 2
+            errors.append(abs(omega - 1))
+        self.assertLess(errors[-1], 2.5e-5)
+        for coarse, fine in zip(errors, errors[1:]):
+            self.assertAlmostEqual(coarse, 4 * fine, delta=0.2 * fine)
+
     def test_charge_conservation(self):
         check_charge(self)
 

@@ -60,7 +60,7 @@ To use double precision on Linux, run `make PRECISION=DOUBLE test`.
 
 ## Numerical checks
 
-The tests use normalized units. The two 1D cases below have periodic boundaries.
+The tests use normalized units. The 1D cases below have periodic boundaries.
 
 - `wave-1d` starts with a sinusoidal electric field in vacuum.
   The test checks the electric and magnetic energies at 65 times against the
@@ -69,6 +69,18 @@ The tests use normalized units. The two 1D cases below have periodic boundaries.
   A second run doubles the cell count from 32 to 64 and halves the time step.
   The maximum error in electric energy relative to the continuous solution
   must decrease by a factor of 3.8 to 4.2.
+- `plasma-1d` starts with cold electrons at rest in a small uniform electric field.
+  The test checks the signed field and current against the linear leapfrog
+  solution at 17 times. Increasing the density from 1 to 4 must double the
+  plasma frequency before the correction for the finite time step.
+- `gyro-1d` starts with electrons at a Lorentz factor of 5. Their density
+  is 1e-8 to keep the electric field from their current small. The test
+  compares both transverse velocity components with the relativistic Boris
+  rotation at 16 times. Reversing the field must reverse the rotation.
+  A separate check measures the angular frequency at time 2. For time steps
+  of 1/16, 1/32 and 1/64, each reduction must decrease the error relative
+  to the physical frequency of 1 by a factor of 3.8 to 4.2.
+  This tests velocity, not the position of individual particles.
 - `charge-1d` moves an electron cloud across the boundary.
   The test checks the total charge and the local continuity equation in all
   32 cells over eight steps. It uses the saved charge density and current
