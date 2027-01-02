@@ -455,7 +455,7 @@ subroutine spec_bc_2d( jay, dim, bnd, interpolation )
 
          jay%f2( 1, i1, 3 ) = jay%f2( 1, i1, 3 ) + & ! l
                        jay%f2( 1, i1,-1 )
-         jay%f2( 3, i1, 3 ) = jay%f2( 3, i1, 2 ) + & ! l
+         jay%f2( 3, i1, 3 ) = jay%f2( 3, i1, 3 ) + & ! l
                        jay%f2( 3, i1,-1 )
       enddo
 
