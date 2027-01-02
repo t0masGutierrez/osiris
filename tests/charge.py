@@ -92,10 +92,6 @@ def check_charge(test):
 def check_charge_3d(test):
     """Verify charge continuity on a periodic grid with unequal axis lengths."""
     deck = (Path(__file__).resolve().parents[1] / "decks/test/charge-3d").read_text()
-    shape = (12, 14, 16)
-    dx, dt = 0.25, 0.125
-    # The three linear density ramps have integrals 1, 1.25 and 1.5.
-    total = -1.0 * 1.25 * 1.5
     for order in ("linear", "quadratic", "cubic", "quartic"):
         with test.subTest(order=order):
             directory = test.directory / order
@@ -103,23 +99,29 @@ def check_charge_3d(test):
             (directory / "os-stdin").write_text(deck.replace('"linear"', f'"{order}"'))
             test.run_case(Path.cwd() / "bin/osiris-3D.e", directory, [],
                           "Osiris run completed normally")
-            output = directory / "MS"
-            for step in range(5):
-                rho = read_grid(output / f"DENSITY/electrons/charge/charge-electrons-{step:06d}.zdf",
-                                shape)
-                test.assertAlmostEqual(sum(rho) * dx**3, total, delta=2e-6)
-                if step:
-                    residual = [new - old for new, old in zip(rho, previous)]
-                    # The first index varies fastest. Wrap each axis independently.
-                    stride = 1
-                    for axis, size in enumerate(shape, 1):
-                        current = read_grid(output / f"FLD/j{axis}/j{axis}-{step:06d}.zdf", shape)
-                        test.assertGreater(max(map(abs, current)), 0.0)
-                        for i, value in enumerate(current):
-                            left = i - stride
-                            if (i // stride) % size == 0:
-                                left += size * stride
-                            residual[i] += dt / dx * (value - current[left])
-                        stride *= size
-                    test.assertLessEqual(max(map(abs, residual)), 2e-6, f"step {step}")
-                previous = rho
+            check_charge_output(test, directory / "MS")
+
+
+def check_charge_output(test, output, shape=(12, 14, 16), total=-1.0 * 1.25 * 1.5):
+    """Check total charge and local continuity in the charge-3d reports."""
+    # The standard linear density ramps have integrals 1, 1.25 and 1.5.
+    dx, dt = 0.25, 0.125
+    for step in range(5):
+        rho = read_grid(output / f"DENSITY/electrons/charge/charge-electrons-{step:06d}.zdf",
+                        shape)
+        test.assertAlmostEqual(sum(rho) * dx**3, total, delta=2e-6)
+        if step:
+            residual = [new - old for new, old in zip(rho, previous)]
+            # The first index varies fastest. Wrap each axis independently.
+            stride = 1
+            for axis, size in enumerate(shape, 1):
+                current = read_grid(output / f"FLD/j{axis}/j{axis}-{step:06d}.zdf", shape)
+                test.assertGreater(max(map(abs, current)), 0.0)
+                for i, value in enumerate(current):
+                    left = i - stride
+                    if (i // stride) % size == 0:
+                        left += size * stride
+                    residual[i] += dt / dx * (value - current[left])
+                stride *= size
+            test.assertLessEqual(max(map(abs, residual)), 2e-6, f"step {step}")
+        previous = rho
