@@ -1552,8 +1552,8 @@ subroutine advance_deposit_3d( this, emf, jay, energy, gdt, i0, i1, t )
   dt_dx(2) = real( gdt/this%dx(2), p_k_part )
   dt_dx(3) = real( gdt/this%dx(3), p_k_part )
 
-  ! update momenta
-  if ( .not. this%free_stream ) then
+  ! Keep the full range for solvers with their own momentum update.
+  if ( .not. this%free_stream .and. this%push_type /= p_std ) then
     ! Only thread zero owns the first particle. Timer state is shared.
     if (i0 == 1 .and. i1 >= i0) call begin_event(momentum_ev)
     call this%dudt( emf, gdt, i0, i1, energy, t )
@@ -1568,6 +1568,13 @@ subroutine advance_deposit_3d( this, emf, jay, energy, gdt, i0, i1, t )
          np = i1 - ptrcur + 1
      else
          np = p_cache_size
+     endif
+
+     ! Use the same blocks as Boris so energy and current sums retain their order.
+     if ( .not. this%free_stream .and. this%push_type == p_std ) then
+       if (i0 == 1) call begin_event(momentum_ev)
+       call this%dudt( emf, gdt, ptrcur, ptrcur+np-1, energy, t )
+       if (i0 == 1) call end_event(momentum_ev)
      endif
 
      ! calculate 1/gamma
