@@ -117,6 +117,23 @@ class OsirisTests(unittest.TestCase):
                             self.assertAlmostEqual(value, expected, delta=amplitude * 2e-5,
                                                    msg=f"{name}, step {step}, cell {i}")
 
+    def test_stationary_electrons_in_strong_field(self):
+        # A magnetic field alone cannot move a stationary electron.
+        deck = (DECKS / "gyro-1d").read_text().replace("4.898979485566356", "0.0")
+        deck = deck.replace("ndump = 16", "ndump = 1").replace("tmax = 8.0", "tmax = 0.03125")
+        for solver in ("vay", "cary"):
+            for power in (20, 34):
+                with self.subTest(solver=solver, power=power):
+                    directory = self.directory / f"{solver}-{power}"
+                    directory.mkdir()
+                    case = deck.replace("init_b0(1) = 5.0", f"init_b0(1) = {2**power}.0")
+                    case = case.replace("rqm = -1.0,", f'rqm = -1.0, push_type = "{solver}",')
+                    (directory / "os-stdin").write_text(case)
+                    self.run_case(BIN / "osiris-1D.e", directory, [], "Osiris run completed normally")
+                    for j in ("j2", "j3"):
+                        values = read_grid(directory / f"MS/FLD/{j}/{j}-000001.zdf", (16,))
+                        self.assertTrue(all(x == 0 for x in values), j)
+
     def test_relativistic_gyromotion(self):
         # The electrons have the same momentum. Their transverse current
         # divided by their charge density gives their signed velocity.
