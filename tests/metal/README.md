@@ -39,3 +39,26 @@ clang -fobjc-arc -O2 -framework Foundation -framework Metal \
   tests/metal/reuse.c source/vdf/os-vdf-metal.m -o bin/check-reuse
 OSIRIS_METAL=1 bin/check-reuse
 ```
+
+## Standalone 3D particle position test
+
+On Apple silicon with macOS 15 or later, run these commands from the repository root.
+
+```sh
+mkdir -p bin
+gfortran -O2 -mcpu=native -c tests/metal/position_reference.f90 -o bin/position_reference.o
+clang -O2 -fobjc-arc -framework Metal -framework Foundation tests/metal/particles.m \
+  bin/position_reference.o -o bin/check-positions
+bin/check-positions
+```
+
+This experiment compares a single position update for 524,288 synthetic particles
+with the single precision Fortran equations from `advance_deposit_3d`.
+It checks every coordinate bit and each cell shift. It includes the two
+half-cell limits. The GPU and CPU must use the same rounding for multiply
+and add operations. The program returns an error if any value differs.
+
+The test uses shared buffers. It includes GPU submission and the wait for
+completion. It excludes allocation, data transfer from an OSIRIS run, field
+interpolation, momentum updates and current deposition. It does not change
+the simulation or enable GPU particle movement in OSIRIS.
