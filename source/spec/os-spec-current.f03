@@ -918,13 +918,8 @@ subroutine split_3d( dxi, xnew, ixold, xold, q, np, vpbuf3D, nsplit )
 
   do i=1,np
 
-    ! zspi = 0
-    ! yspi = 0
-
-    cross    =  abs(dxi(1,i)) + 2 * abs(dxi(2,i)) + 4 * abs(dxi(3,i))
-
-    select case( cross )
-      case(0) ! no cross
+    ! A path inside one cell needs no direction code or split.
+    if (ior(ior(dxi(1,i), dxi(2,i)), dxi(3,i)) == 0) then
          k=k+1
          vpbuf3D(k)%x0 = xold(1,i)
          vpbuf3D(k)%y0 = xold(2,i)
@@ -939,8 +934,11 @@ subroutine split_3d( dxi, xnew, ixold, xold, q, np, vpbuf3D, nsplit )
          vpbuf3D(k)%i = ixold(1,i)
          vpbuf3D(k)%j = ixold(2,i)
          vpbuf3D(k)%k = ixold(3,i)
+         cycle
+    endif
 
-
+    cross = abs(dxi(1,i)) + 2 * abs(dxi(2,i)) + 4 * abs(dxi(3,i))
+    select case( cross )
       case(1) ! x cross only
 
          xint = 0.5_p_k_fld * dxi(1,i)
