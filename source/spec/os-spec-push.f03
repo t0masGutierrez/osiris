@@ -75,6 +75,19 @@ public :: ntrim
 
 contains
 
+! gamma**2 is the positive root of y**2 - sigma*y - c = 0.
+! For negative sigma use the conjugate to avoid subtracting large terms.
+pure function rotation_gamma(sigma, c) result(gamma)
+  real(p_k_part), intent(in) :: sigma, c
+  real(p_k_part) :: gamma, half_sigma
+  if (sigma < 0.0_p_k_part) then
+    half_sigma = 0.5_p_k_part * sigma
+    gamma = sqrt(c / (hypot(half_sigma, sqrt(c)) - half_sigma))
+  else
+    gamma = sqrt(0.5_p_k_part * (sigma + sqrt(sigma**2 + 4.0_p_k_part * c)))
+  endif
+end function rotation_gamma
+
 !-----------------------------------------------------------------------------------------
 ! Advance velocities and calculate time-centered total energy using the full calculation
 ! of the tangent of the velocity rotation angle.
@@ -727,8 +740,7 @@ subroutine dudt_vay( this, emf, dt, i0, i1, energy, t )
     end do
 
     do i=1, np
-      rgam(i) = 1.0_p_k_part / sqrt( 0.5_p_k_part * ( sigma(i) + sqrt( sigma(i)**2 &
-                + 4.0_p_k_part * ( bpsq(i) + ustar(i)**2 ) ) ) )
+      rgam(i) = 1.0_p_k_part / rotation_gamma(sigma(i), bpsq(i) + ustar(i)**2)
     end do
 
     do i=1, np
@@ -939,8 +951,7 @@ subroutine dudt_cond_vay( this, emf, dt, i0, i1, energy, t )
 
     do j=1, nvay
       i = pvay(1,j)
-      rgam(i) = 1.0_p_k_part / sqrt( 0.5_p_k_part * ( sigma(i) + sqrt( sigma(i)**2 &
-                + 4.0_p_k_part * ( bpsq(i) + ustar(i)**2 ) ) ) )
+      rgam(i) = 1.0_p_k_part / rotation_gamma(sigma(i), bpsq(i) + ustar(i)**2)
     end do
 
     do j=1, nvay
@@ -1183,8 +1194,7 @@ subroutine dudt_cary( this, emf, dt, i0, i1, energy, t )
       bdotusq = bp(1,i)*utemp(1,i) + bp(2,i)*utemp(2,i) + bp(3,i)*utemp(3,i)
       bdotusq = bdotusq**2
 
-      gamma(i)= sqrt( 0.5_p_k_part * ( gam_minus_sq - bpsq + &
-        sqrt( ( gam_minus_sq - bpsq )**2 + 4.0_p_k_part *( bpsq + bdotusq ) ) ) )
+      gamma(i) = rotation_gamma(gam_minus_sq - bpsq, bpsq + bdotusq)
 
       pp = pp + 1
     enddo
