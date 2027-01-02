@@ -26,3 +26,8 @@ jobs:
           make test
       - name: Compare results across processes, threads and restarts
         run: python3 tests/parallel.py
+      - name: Check transverse current at the lower conducting wall
+        run: |
+          mpifort -fopenmp -Ibin/build-2 tests/current_boundary.f90 \
+            bin/build-2/os-current-boundary.o -o bin/check-wall
+          bin/check-wall
