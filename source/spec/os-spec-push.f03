@@ -1578,17 +1578,19 @@ subroutine advance_deposit_3d( this, emf, jay, energy, gdt, i0, i1, t )
      endif
 
      ! calculate 1/gamma
-     pp = ptrcur
+     !$omp simd private(pp)
      do i=1, np
+        pp = ptrcur + i - 1
         rgamma(i) = 1.0_p_k_part / &
           sqrt( ( ( 1.0_p_k_part + this%p(1,pp)**2 ) + this%p(2,pp)**2 ) + this%p(3,pp)**2 )
 
-        pp = pp + 1
      end do
+     !$omp end simd
 
      ! advance particle position
-     pp = ptrcur
+     !$omp simd private(pp)
      do i=1,np
+       pp = ptrcur + i - 1
 
        xbuf(1,i) = this%x(1,pp) + (this%p(1,pp) * rgamma(i)) * dt_dx(1)
        xbuf(2,i) = this%x(2,pp) + (this%p(2,pp) * rgamma(i)) * dt_dx(2)
@@ -1598,9 +1600,8 @@ subroutine advance_deposit_3d( this, emf, jay, energy, gdt, i0, i1, t )
        dxi(2,i) = ntrim( xbuf(2,i) )
        dxi(3,i) = ntrim( xbuf(3,i) )
 
-       pp = pp + 1
-
      end do
+     !$omp end simd
 
      ! Deposit current
      if (i0 == 1) call begin_event(deposition_ev)
